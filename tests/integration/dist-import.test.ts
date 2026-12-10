@@ -10,7 +10,9 @@ describe.each(["core", "express", "cli"])("built package @bug-free-eureka/%s", (
   it("loads via import() and require() with the same exports", async () => {
     const m = (await import(/* @vite-ignore */ specifier)) as { version: string };
     const c = require(specifier) as { version: string };
-    expect(m.version).toBe("0.0.0");
+    // The built `version` must match package.json (kept in sync by scripts/sync-versions.mjs).
+    const pkg = require(`${specifier}/package.json`) as { version: string };
+    expect(m.version).toBe(pkg.version);
     expect(c.version).toBe(m.version);
   });
 });

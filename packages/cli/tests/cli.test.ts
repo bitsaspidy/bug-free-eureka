@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { builtinRules, type SecurityReport } from "@bug-free-eureka/core";
 import { isReservedName } from "../src/fs-safe.js";
+import { version } from "../src/version.js";
 import { renderSarif } from "../src/output/sarif.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -35,7 +36,13 @@ describe("top level", () => {
     expect(help.code).toBe(0);
     expect(help.stdout).toMatch(/Usage: bug-free-eureka/);
     const ver = await cli(["--version"], dir);
-    expect(ver).toEqual({ code: 0, stdout: "0.0.0\n", stderr: "" });
+    // Read the version from package.json so the Changesets version PR keeps this test green.
+    const pkg = JSON.parse(
+      await readFile(join(import.meta.dirname, "..", "package.json"), "utf8"),
+    ) as {
+      version: string;
+    };
+    expect(ver).toEqual({ code: 0, stdout: `${pkg.version}\n`, stderr: "" });
     expect((await cli(["audit", "--help"], dir)).stdout).toMatch(/Exit codes/);
     expect((await cli(["init", "-h"], dir)).code).toBe(0);
   });
@@ -204,7 +211,7 @@ describe("audit output", () => {
     const report = JSON.parse(r.stdout) as Record<string, unknown>;
     expect(report).toMatchObject({
       schemaVersion: "1.0",
-      toolVersion: "0.0.0",
+      toolVersion: version,
       generatedAt: "2026-01-02T03:04:05.000Z",
       scanScope: ["bug-free-eureka.config.json", "security/bfe-001.json", "security/bfe-006.json"],
       summary: { passed: 0, failed: 2, warnings: 0, notAssessed: 1 },

@@ -152,3 +152,6 @@ vite.config.ts.timestamp-*
 .claude/agent-activity.log*
 .claude/settings.local.json
 packages/*/LICENSE
+
+# WO-010 package verification output
+.pack/

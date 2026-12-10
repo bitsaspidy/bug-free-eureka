@@ -33,6 +33,18 @@ Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog
 | [`@bug-free-eureka/cli`](packages/cli) | `init` and `audit` commands, text, JSON and SARIF output, `--fail-on` for CI. | Implemented (not yet on npm) |
 | [`@bug-free-eureka/express`](packages/express) | Opt-in Express 4/5 middleware: sliding-window rate limiter (in-memory or Redis-compatible store) and a redacting audit logger. Hardening middleware is not built yet. | Implemented (not yet on npm) |
 
+### Install (after the first release)
+
+Not available yet: nothing is on npm until the owner publishes the first release (see the [release policy](docs/release-policy.md)). After that, install the packages you need. The first releases are planned as betas, so use the `beta` tag until a stable version exists:
+
+```bash
+npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
+npm install --save-dev @bug-free-eureka/cli@beta # audit command for CI
+npx bug-free-eureka --version
+```
+
+Every published version will carry npm provenance from the release workflow.
+
 ### Express quick start (not yet on npm)
 
 Both middlewares are opt-in and change nothing else in your app. The limiter keys on `req.ip`, so set `trust proxy` to your real proxy hop count. See [packages/express](packages/express) for the Redis store and the store-outage behaviour.
@@ -87,7 +99,7 @@ npm test
 
 TypeScript is pinned to `~6.0.0` because typescript-eslint 8.72.2 supports only `typescript <6.1`; Dependabot ignores newer TypeScript until that changes.
 
-Other scripts: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:coverage`, and `npm run docs:dev` / `npm run docs:build` for the documentation site.
+Other scripts: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:coverage`, `npm run verify:packages` (tarball contents, publint, attw and a clean install; run after `npm run build`), and `npm run docs:dev` / `npm run docs:build` for the documentation site.
 
 ## Roadmap
 
@@ -114,8 +126,8 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-006 | CLI: `init`, `audit`, JSON and SARIF output, exit codes | ✅ Done ([#22](https://github.com/bitsaspidy/bug-free-eureka/pull/22)) |
 | WO-007 | Express adapter: rate limiter, redacting audit logger, Redis option | ✅ Done ([#25](https://github.com/bitsaspidy/bug-free-eureka/pull/25)) |
 | WO-008 | Cross-platform CI, CodeQL, dependency review, Dependabot | ✅ Done ([#13](https://github.com/bitsaspidy/bug-free-eureka/pull/13)) |
-| WO-009 | Documentation site (quickstart, config reference, deployment) | 🔍 In review ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
-| WO-010 | npm publishing (Changesets, provenance) | ⏳ To do |
+| WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
+| WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | 🔍 In review ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ⏳ To do |
 | WO-012 | External beta | ⏳ To do |
 | WO-013 | Stable v1.0.0 | ⏳ To do |

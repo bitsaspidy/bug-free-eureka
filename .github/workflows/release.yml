@@ -1,0 +1,118 @@
+# Release pipeline (WO-010). See docs/release-policy.md.
+#
+# On every push to main:
+#   verify  — full checks + package verification, then decides whether a publish is pending
+#             (a package version that is not on npm yet, i.e. a merged version PR).
+#   version — no publish pending: Changesets opens or updates the "Version Packages" PR.
+#   publish — publish pending: waits for the owner to approve the `npm-release` environment,
+#             then publishes with npm trusted publishing (OIDC) and provenance. No NPM_TOKEN.
+#
+# Never runs on pull requests or forks. workflow_dispatch re-runs the same logic on main
+# (for example to retry a failed publish).
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify release candidate
+    if: github.repository == 'bitsaspidy/bug-free-eureka' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.status.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run verify:versions
+      - run: npm run verify:packages
+      - id: status
+        run: npm run release:status
+
+  version:
+    name: Open or update the version PR
+    needs: verify
+    if: needs.verify.outputs.publish != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the changeset-release/main branch (through the GitHub API)
+      pull-requests: write # open or update the version PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # No publish-script: this job can only version, never publish.
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: npm run version-packages
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+
+  publish:
+    name: Publish to npm
+    needs: verify
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The owner is the required reviewer on this environment: nothing publishes without approval.
+    environment: npm-release
+    permissions:
+      contents: write # push release tags and create GitHub releases
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No registry-url: setup-node would write an .npmrc token placeholder that blocks OIDC.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Require npm >= 11.5.1 (trusted publishing)
+        run: |
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error(`npm ${process.argv[1]} is too old for trusted publishing (need >= 11.5.1)`);
+              process.exit(1);
+            }' "$(npm --version)"
+      # Lifecycle scripts stay off at install time; prepack (build + LICENSE) runs at publish.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run verify:versions
+      # Contents, publint and attw only. The clean install fetches unlocked packages from npm,
+      # so it runs in `verify`, never while this job holds id-token: write.
+      - run: npm run verify:packages -- --no-install
+      - uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          script: npm run release
+          create-github-releases: true
+        env:
+          # Same as `npm publish --provenance` for every package `changeset publish` runs.
+          NPM_CONFIG_PROVENANCE: "true"
