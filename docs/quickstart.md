@@ -3,7 +3,7 @@
 This walks you through one audit that fails, one fix, and the audit passing. It takes about five minutes.
 
 ::: tip Beta on npm
-`0.1.0-beta.0` is on npm: `npm install --save-dev @bug-free-eureka/cli@beta`, then `npx bug-free-eureka`. This walkthrough builds from the repository because it uses the repository's example project. See the [beta testing guide](/beta).
+The beta (currently `0.1.0-beta.1`) is on npm: `npm install --save-dev @bug-free-eureka/cli@beta`, then `npx bug-free-eureka`. This walkthrough builds from the repository because it uses the repository's example project. See the [beta testing guide](/beta).
 :::
 
 ## 1. Build the CLI

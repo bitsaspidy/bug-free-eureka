@@ -2,7 +2,7 @@
   <img src="docs/assets/banner.png" width="100%" alt="Bug-Free Eureka: open-source API security toolkit for Node.js and Express. Find risks. Fix configurations. Build with confidence.">
 </p>
 
-[![CI](https://github.com/bitsaspidy/bug-free-eureka/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bitsaspidy/bug-free-eureka/actions/workflows/ci.yml)
+[![CI](https://github.com/bitsaspidy/bug-free-eureka/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bitsaspidy/bug-free-eureka/actions/workflows/ci.yml) [![npm (beta)](https://img.shields.io/npm/v/@bug-free-eureka/core/beta?label=npm%20beta)](https://www.npmjs.com/package/@bug-free-eureka/core)
 
 # Bug-Free Eureka
 
@@ -10,7 +10,7 @@
 
 Bug-Free Eureka is an open-source API security toolkit for Node.js and Express. It detects common security misconfigurations, audits API configuration and helps keep sensitive data out of your logs, and it runs inside your existing app.
 
-> **Status: public beta.** `0.1.0-beta.0` is on npm (with provenance), and the APIs below may change before 1.0. Try it with the [beta testing guide](docs/beta.md). See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
+> **Status: public beta.** `0.1.0-beta.1` is the latest beta on npm (with provenance), and the APIs below may change before 1.0. Try it with the [beta testing guide](docs/beta.md). See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
 
 **Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The same pages are in [docs/](docs/).
 
@@ -29,13 +29,13 @@ Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog
 
 | Package | What it does | Status |
 |---|---|---|
-| [`@bug-free-eureka/core`](packages/core) | Rule engine, rules, finding model, report builder and a deep redaction utility (`redact`). Framework-free. | Beta (`0.1.0-beta.0`) |
-| [`@bug-free-eureka/cli`](packages/cli) | `init` and `audit` commands, text, JSON and SARIF output, `--fail-on` for CI. | Beta (`0.1.0-beta.0`) |
-| [`@bug-free-eureka/express`](packages/express) | Opt-in Express 4/5 middleware: sliding-window rate limiter (in-memory or Redis-compatible store) and a redacting audit logger. Hardening middleware is not built yet. | Beta (`0.1.0-beta.0`) |
+| [`@bug-free-eureka/core`](packages/core) | Rule engine, rules, finding model, report builder and a deep redaction utility (`redact`). Framework-free. | Beta (`0.1.0-beta.1`) |
+| [`@bug-free-eureka/cli`](packages/cli) | `init` and `audit` commands, text, JSON and SARIF output, `--fail-on` for CI. | Beta (`0.1.0-beta.1`) |
+| [`@bug-free-eureka/express`](packages/express) | Opt-in Express 4/5 middleware: sliding-window rate limiter (in-memory or Redis-compatible store) and a redacting audit logger. Hardening middleware is not built yet. | Beta (`0.1.0-beta.1`) |
 
 ### Install
 
-`0.1.0-beta.0` is published. There is no stable version yet, so `latest` and `beta` both point at the beta; pin `@beta` or an exact version (see the [beta testing guide](docs/beta.md)):
+The latest beta is `0.1.0-beta.1` (first beta: `0.1.0-beta.0`). There is no stable version yet, so `latest` and `beta` both point at the beta; pin `@beta` or an exact version (see the [beta testing guide](docs/beta.md)):
 
 ```bash
 npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
@@ -129,7 +129,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
-| WO-012 | External beta (`0.1.0-beta.0` published, testing guide, feedback form) | ✅ Done ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36), [#37](https://github.com/bitsaspidy/bug-free-eureka/pull/37)) |
+| WO-012 | External beta (betas `0.1.0-beta.0` and `beta.1` published, testing guide, feedback form) | ✅ Done ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36), [#37](https://github.com/bitsaspidy/bug-free-eureka/pull/37)) |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
 | WO-014 | Post-launch improvement | ⏳ To do |
 

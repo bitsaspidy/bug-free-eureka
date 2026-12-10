@@ -1,6 +1,6 @@
 # Release policy
 
-How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`. The first release, `0.1.0-beta.0`, was published on 10 December 2026 by the release workflow with provenance.
+How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`. The first release, `0.1.0-beta.0`, was published on 10 December 2026 by the release workflow with provenance; the latest is `0.1.0-beta.1` (package README fixes, same day).
 
 ## Rules
 
