@@ -1,6 +1,6 @@
 # @bug-free-eureka/express
 
-Opt-in Express middleware for Bug-Free Eureka: a rate limiter and a redacting audit logger. Not yet published to npm.
+Opt-in Express middleware for Bug-Free Eureka: a rate limiter and a redacting audit logger. Beta: `npm install @bug-free-eureka/express@beta`.
 
 - Express `^4.21.0 || ^5.0.0` is a **peer dependency**; tested on Express 4 and 5.
 - Nothing is enabled by default. Each middleware changes only what is documented below. Neither one changes `trust proxy`, body parsers, headers or other middleware.

@@ -1,6 +1,6 @@
 # Express adapter reference
 
-`@bug-free-eureka/express` provides two opt-in middlewares. It is not on npm yet: inside this repository it resolves through the npm workspace after `npm run build`.
+`@bug-free-eureka/express` provides two opt-in middlewares. Install the beta with `npm install @bug-free-eureka/express@beta` (it pulls in `@bug-free-eureka/core`).
 
 ## Example
 

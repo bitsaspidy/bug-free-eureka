@@ -1,6 +1,6 @@
 # @bug-free-eureka/cli
 
-Command-line interface for Bug-Free Eureka. **Not yet on npm**: build it from this repository.
+Command-line interface for Bug-Free Eureka. Beta: `npm install --save-dev @bug-free-eureka/cli@beta`.
 
 ## Commands
 

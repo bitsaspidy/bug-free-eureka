@@ -2,7 +2,7 @@
 
 Bug-Free Eureka's first releases are betas: `0.1.0-beta.N`. This page says how to try a beta and how to tell us what you found.
 
-> **Status:** no beta is on npm yet. The repository is ready to version `0.1.0-beta.0`, but the first publish waits for the owner's setup steps in the [release policy](./release-policy.md#owner-checklist-before-the-first-publish). Until then, you can test from a clone (see [Without npm](#without-npm)).
+> **Status:** `0.1.0-beta.0` of `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli` is on npm, published by the release workflow with provenance.
 
 ## What a beta is, and is not
 

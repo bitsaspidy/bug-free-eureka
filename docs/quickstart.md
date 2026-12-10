@@ -2,8 +2,8 @@
 
 This walks you through one audit that fails, one fix, and the audit passing. It takes about five minutes.
 
-::: warning Not on npm yet
-Bug-Free Eureka is not published to npm. You build it from the repository. Do not run `npx bug-free-eureka` to fetch it: no package by that name is published.
+::: tip Beta on npm
+`0.1.0-beta.0` is on npm: `npm install --save-dev @bug-free-eureka/cli@beta`, then `npx bug-free-eureka`. This walkthrough builds from the repository because it uses the repository's example project. See the [beta testing guide](/beta).
 :::
 
 ## 1. Build the CLI

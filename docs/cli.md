@@ -1,6 +1,6 @@
 # CLI reference
 
-`@bug-free-eureka/cli` audits a project from JSON evidence files. It is not on npm yet: build it as in the [quickstart](/quickstart) and run `node <repo>/packages/cli/dist/bin.js`. The examples below write that as `bug-free-eureka`.
+`@bug-free-eureka/cli` audits a project from JSON evidence files. Install the beta with `npm install --save-dev @bug-free-eureka/cli@beta` and run `npx bug-free-eureka`, or build it as in the [quickstart](/quickstart). The examples below write it as `bug-free-eureka`.
 
 ## Commands
 
