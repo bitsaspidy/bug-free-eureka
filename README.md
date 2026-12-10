@@ -127,7 +127,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-007 | Express adapter: rate limiter, redacting audit logger, Redis option | ✅ Done ([#25](https://github.com/bitsaspidy/bug-free-eureka/pull/25)) |
 | WO-008 | Cross-platform CI, CodeQL, dependency review, Dependabot | ✅ Done ([#13](https://github.com/bitsaspidy/bug-free-eureka/pull/13)) |
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
-| WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | 🔄 In progress |
+| WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | 🔍 In review ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ⏳ To do |
 | WO-012 | External beta | ⏳ To do |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
