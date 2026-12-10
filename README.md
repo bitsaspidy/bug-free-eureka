@@ -128,7 +128,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-008 | Cross-platform CI, CodeQL, dependency review, Dependabot | ✅ Done ([#13](https://github.com/bitsaspidy/bug-free-eureka/pull/13)) |
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
-| WO-011 | Sponsors and governance | 🔍 In review ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
+| WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
 | WO-012 | External beta | ⏳ To do |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
 | WO-014 | Post-launch improvement | ⏳ To do |
@@ -143,7 +143,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code
 
 ## Sponsors
 
-There are no sponsors yet. Sponsorship through GitHub Sponsors is planned; it never buys fixes, priority or influence over rule results. See [SPONSORS.md](SPONSORS.md).
+There are no sponsors yet. You can sponsor the project through [GitHub Sponsors](https://github.com/sponsors/bitsaspidy); sponsorship never buys fixes, priority or influence over rule results. See [SPONSORS.md](SPONSORS.md).
 
 ## Security
 
