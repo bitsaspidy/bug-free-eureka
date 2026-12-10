@@ -160,7 +160,8 @@ if (!process.argv.includes("--no-install") && tarballs.length === packages.lengt
         "--ignore-scripts",
         "--no-package-lock",
         ...tarballs.map((t) => t.tgz),
-        "express@^5",
+        // Same exact express as the adapter tests use, so the check is repeatable.
+        `express@${JSON.parse(readFileSync(join(root, "packages/express/package.json"), "utf8")).devDependencies.express}`,
       ],
       project,
     );
