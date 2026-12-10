@@ -10,9 +10,9 @@
 
 Bug-Free Eureka is an open-source API security toolkit for Node.js and Express. It detects common security misconfigurations, audits API configuration and helps keep sensitive data out of your logs, and it runs inside your existing app.
 
-> **Status: early development.** Nothing is published to npm yet, and the APIs below may change. See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
+> **Status: public beta.** `0.1.0-beta.0` is on npm (with provenance), and the APIs below may change before 1.0. Try it with the [beta testing guide](docs/beta.md). See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
 
-**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The site goes live after the first deploy from `main`; until then, read the same pages in [docs/](docs/).
+**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The same pages are in [docs/](docs/).
 
 Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog/introducing-bug-free-eureka-an-open-source-api-security-toolkit-for-nodejs-and-express)
 
@@ -29,13 +29,13 @@ Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog
 
 | Package | What it does | Status |
 |---|---|---|
-| [`@bug-free-eureka/core`](packages/core) | Rule engine, rules, finding model, report builder and a deep redaction utility (`redact`). Framework-free. | In progress |
-| [`@bug-free-eureka/cli`](packages/cli) | `init` and `audit` commands, text, JSON and SARIF output, `--fail-on` for CI. | Implemented (not yet on npm) |
-| [`@bug-free-eureka/express`](packages/express) | Opt-in Express 4/5 middleware: sliding-window rate limiter (in-memory or Redis-compatible store) and a redacting audit logger. Hardening middleware is not built yet. | Implemented (not yet on npm) |
+| [`@bug-free-eureka/core`](packages/core) | Rule engine, rules, finding model, report builder and a deep redaction utility (`redact`). Framework-free. | Beta (`0.1.0-beta.0`) |
+| [`@bug-free-eureka/cli`](packages/cli) | `init` and `audit` commands, text, JSON and SARIF output, `--fail-on` for CI. | Beta (`0.1.0-beta.0`) |
+| [`@bug-free-eureka/express`](packages/express) | Opt-in Express 4/5 middleware: sliding-window rate limiter (in-memory or Redis-compatible store) and a redacting audit logger. Hardening middleware is not built yet. | Beta (`0.1.0-beta.0`) |
 
-### Install (after the first release)
+### Install
 
-Not available yet: nothing is on npm until the owner publishes the first release (see the [release policy](docs/release-policy.md)). After that, install the packages you need. The repository is set up to release `0.1.0-beta.0` first (see the [beta testing guide](docs/beta.md)), so use the `beta` tag until a stable version exists:
+`0.1.0-beta.0` is published. There is no stable version yet, so `latest` and `beta` both point at the beta; pin `@beta` or an exact version (see the [beta testing guide](docs/beta.md)):
 
 ```bash
 npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
@@ -43,9 +43,9 @@ npm install --save-dev @bug-free-eureka/cli@beta # audit command for CI
 npx bug-free-eureka --version
 ```
 
-Every published version will carry npm provenance from the release workflow.
+Every version is published by the release workflow with npm provenance. Check it with `npm audit signatures`.
 
-### Express quick start (not yet on npm)
+### Express quick start
 
 Both middlewares are opt-in and change nothing else in your app. The limiter keys on `req.ip`, so set `trust proxy` to your real proxy hop count. See [packages/express](packages/express) for the Redis store and the store-outage behaviour.
 
@@ -57,13 +57,13 @@ app.use(createAuditLogger({ sink: (event) => console.log(JSON.stringify(event)) 
 app.use("/login", createRateLimiter({ limit: 5, windowMs: 60_000, onStoreError: "fail-closed" }));
 ```
 
-### CLI quick start (not yet on npm)
+### CLI quick start
 
-Build from this repository, then run it in your project. It reads JSON config and evidence files only and never runs your code. A rule without evidence is reported as not assessed, which is not a pass. See [packages/cli](packages/cli) for the evidence files and exit codes.
+Install it as above (or build from this repository), then run it in your project. It reads JSON config and evidence files only and never runs your code. A rule without evidence is reported as not assessed, which is not a pass. See [packages/cli](packages/cli) for the evidence files and exit codes.
 
 ```bash
-node <path-to-repo>/packages/cli/dist/bin.js init
-node <path-to-repo>/packages/cli/dist/bin.js audit --format sarif --output results.sarif --fail-on high
+npx bug-free-eureka init
+npx bug-free-eureka audit --format sarif --output results.sarif --fail-on high
 ```
 
 ## Rules
@@ -129,7 +129,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
-| WO-012 | External beta (beta pre mode, testing guide, feedback template; not published yet) | 🔄 In progress ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36)) |
+| WO-012 | External beta (`0.1.0-beta.0` published, testing guide, feedback form) | ✅ Done ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36), [#37](https://github.com/bitsaspidy/bug-free-eureka/pull/37)) |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
 | WO-014 | Post-launch improvement | ⏳ To do |
 

@@ -3,7 +3,7 @@ layout: home
 hero:
   name: Bug-Free Eureka
   text: API security checks for Node.js and Express
-  tagline: Find risks. Fix configurations. Runs inside your app. Early development, not yet on npm.
+  tagline: Find risks. Fix configurations. Runs inside your app. Public beta on npm.
   actions:
     - theme: brand
       text: Quickstart

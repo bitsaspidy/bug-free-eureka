@@ -1,6 +1,6 @@
 # Release policy
 
-How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`. **Nothing has been published yet.** The pipeline below is in place, but the first release waits for the owner checklist at the end of this page.
+How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`. The first release, `0.1.0-beta.0`, was published on 10 December 2026 by the release workflow with provenance.
 
 ## Rules
 
@@ -23,7 +23,7 @@ The version PR is opened by `github-actions[bot]` with the default `GITHUB_TOKEN
 ## Prereleases (`0.1.0-beta.N`)
 
 1. In a PR, run `npx changeset pre enter beta` and commit `.changeset/pre.json`. After merge, version PRs produce `0.1.0-beta.0`, `0.1.0-beta.1`, and so on. The WO-012 PR does this; once it is merged, `main` is in beta pre mode.
-2. Prereleases are published under the npm dist-tag `beta`. Testers use `npm install @bug-free-eureka/core@beta`. **Exception:** while a package has no stable version on npm, Changesets publishes its first prerelease to `latest` (npm needs a `latest` tag), so `npm install @bug-free-eureka/core` installs `0.1.0-beta.0` too until the first stable release.
+2. Prereleases are published under the npm dist-tag `beta`. Testers use `npm install @bug-free-eureka/core@beta`. While there is no stable version, `latest` also points at the newest beta, so `npm install @bug-free-eureka/core` installs a beta too. Changesets does not move `latest` for prereleases: after each beta publish the owner runs `npm dist-tag add <pkg>@<version> latest` for each package (see below).
 3. To leave beta, run `npx changeset pre exit` in a PR. The next version PR produces the stable version.
 
 CI runs this path as a dry run on every PR (the `Prerelease dry run` job): it enters beta mode (or keeps it, if `.changeset/pre.json` already exists), versions, builds, tests and installs the beta tarballs, and commits nothing.
@@ -38,9 +38,17 @@ CI runs this path as a dry run on every PR (the `Prerelease dry run` job): it en
 
 `npm run verify:versions` checks that each package's exported `version` matches its `package.json`.
 
-## Owner checklist before the first publish
+## First publish: what it took (done)
 
-None of this can be done by an agent. Check npm's docs at the time, because trusted-publishing details can change.
+Kept as a record. None of this can be done by an agent. Check npm's docs at the time, because trusted-publishing details can change.
+
+- **Placeholders.** npm only lets you add a trusted publisher to a package that exists (`npm trust` returned 404 before). Each package got a one-time `0.0.0-beta.0` placeholder with no code (`npm publish --access public --tag beta`, 2FA). The placeholders are now deprecated.
+- **Trusted publishers** were added with `npm trust github <pkg> --file release.yml --repo bitsaspidy/bug-free-eureka --env npm-release --allow-publish`.
+- **Version PR.** The `version` job needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+- **Environment.** `npm-release` has the owner as required reviewer, deployment branch `main` only, and admin bypass off.
+- **Dist-tags.** Changesets published `0.1.0-beta.0` under `beta` only, so `latest` still pointed at the placeholder. It was moved with `npm dist-tag add <pkg>@0.1.0-beta.0 latest`. Check `npm view <pkg> dist-tags` after every publish while there is no stable version.
+
+## Owner checklist (original)
 
 1. **npm scope.** Create or confirm the npm organization `bug-free-eureka`, so you own the `@bug-free-eureka` scope. Check with `npm view @bug-free-eureka/core` (a 404 means the name is free) and `npm org ls bug-free-eureka`. Turn on 2FA for the account and the org.
 2. **GitHub environment.** In the repository settings, create the environment **`npm-release`**: add yourself as a required reviewer, turn on "Prevent self-review" only if another maintainer exists, and limit deployment branches to `main`.

@@ -8,7 +8,7 @@ Bug-Free Eureka is in early development. Read this before you rely on a result.
 - **Not a scanner of your source code (yet).** The CLI does not parse your code. It reads JSON evidence files that you write. If the evidence is wrong, so is the result.
 - **Not a penetration test or a runtime monitor.** It sends no requests to your app and never runs your code.
 - **Not a replacement for your proxy, WAF or gateway.** It does not know what Nginx, a CDN or a load balancer does unless you declare it.
-- **Not on npm yet; beta first.** The first releases will be betas (`0.1.0-beta.N`, npm tag `beta`), and none is published yet. APIs, option names, the finding model and report formats may change before 1.0. See the [beta testing guide](/beta).
+- **Beta only.** The published versions are betas (`0.1.0-beta.N`); there is no stable release yet. APIs, option names, the finding model and report formats may change before 1.0. See the [beta testing guide](/beta).
 - **Four rules only:** BFE-001, BFE-003, BFE-005 and BFE-006. Hardening middleware (security headers and similar) is not built.
 
 ## `not_assessed` is not a pass
