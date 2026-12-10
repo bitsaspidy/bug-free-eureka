@@ -6,11 +6,11 @@ Bug-Free Eureka is free and open source under [Apache-2.0](LICENSE). Sponsorship
 
 ## How to sponsor
 
-Sponsorship is planned through [GitHub Sponsors](https://github.com/sponsors/bitsaspidy). The profile is live; this page will say so when it is.
+You can sponsor the project through [GitHub Sponsors](https://github.com/sponsors/bitsaspidy), or with the **Sponsor** button at the top of the repository.
 
 ## Proposed tiers
 
-These tiers are a proposal and may change before the profile goes live.
+These tiers are a proposal. They are not on the GitHub Sponsors profile yet and may change before they are added there.
 
 | Tier | Monthly | Recognition |
 |---|---|---|
