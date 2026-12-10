@@ -1,0 +1,75 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\ensure-agent-view.js'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\ensure-agent-view.js'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\agent-activity.js' UserPromptSubmit",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\agent-activity.js' Stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\agent-activity.js' SubagentStart",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\agent-activity.js' PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'E:\\2026\\open-source-project-blueprints\\bug-free-eureka\\.codex\\hooks\\agent-activity.js' SubagentStop",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
