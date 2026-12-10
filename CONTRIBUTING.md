@@ -10,7 +10,7 @@ Read first:
 
 ## Who decides
 
-Devavrat Singh ([@bitsaspidy](https://github.com/bitsaspidy)) is the final authority. Only the owner merges to `main` and approves npm publishes. Security-sensitive changes need the owner's review.
+Devavrat Singh ([@bitsaspidy](https://github.com/bitsaspidy)) is the final authority. Only the owner merges to `main` and approves npm publishes. Security-sensitive changes need the owner's review. See [GOVERNANCE.md](GOVERNANCE.md) for roles and how decisions are made.
 
 ## Requirements
 

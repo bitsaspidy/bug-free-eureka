@@ -53,6 +53,10 @@ export default defineConfig({
           { text: "Release policy", link: "/release-policy" },
         ],
       },
+      {
+        text: "Project",
+        items: [{ text: "Governance and sponsors", link: "/governance" }],
+      },
     ],
     search: { provider: "local" },
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: "Edit this page on GitHub" },

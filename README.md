@@ -127,8 +127,8 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-007 | Express adapter: rate limiter, redacting audit logger, Redis option | ✅ Done ([#25](https://github.com/bitsaspidy/bug-free-eureka/pull/25)) |
 | WO-008 | Cross-platform CI, CodeQL, dependency review, Dependabot | ✅ Done ([#13](https://github.com/bitsaspidy/bug-free-eureka/pull/13)) |
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
-| WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | 🔍 In review ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
-| WO-011 | Sponsors and governance | ⏳ To do |
+| WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
+| WO-011 | Sponsors and governance | 🔍 In review ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
 | WO-012 | External beta | ⏳ To do |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
 | WO-014 | Post-launch improvement | ⏳ To do |
@@ -139,7 +139,11 @@ Bug-Free Eureka finds common, well-defined misconfigurations. It is not a penetr
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md), then use the issue templates to report a bug or propose a rule.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md), then use the issue templates to report a bug or propose a rule. [GOVERNANCE.md](GOVERNANCE.md) explains who decides what.
+
+## Sponsors
+
+There are no sponsors yet. Sponsorship through GitHub Sponsors is planned; it never buys fixes, priority or influence over rule results. See [SPONSORS.md](SPONSORS.md).
 
 ## Security
 
