@@ -12,7 +12,7 @@ Bug-Free Eureka is an open-source API security toolkit for Node.js and Express. 
 
 > **Status: public beta.** `0.1.0-beta.0` is on npm (with provenance), and the APIs below may change before 1.0. Try it with the [beta testing guide](docs/beta.md). See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
 
-**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The site goes live after the first deploy from `main`; until then, read the same pages in [docs/](docs/).
+**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The same pages are in [docs/](docs/).
 
 Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog/introducing-bug-free-eureka-an-open-source-api-security-toolkit-for-nodejs-and-express)
 
