@@ -8,7 +8,7 @@ Bug-Free Eureka is in early development. Read this before you rely on a result.
 - **Not a scanner of your source code (yet).** The CLI does not parse your code. It reads JSON evidence files that you write. If the evidence is wrong, so is the result.
 - **Not a penetration test or a runtime monitor.** It sends no requests to your app and never runs your code.
 - **Not a replacement for your proxy, WAF or gateway.** It does not know what Nginx, a CDN or a load balancer does unless you declare it.
-- **Not on npm.** The packages are built from the repository. APIs may change before 1.0.
+- **Not on npm yet; beta first.** The first releases will be betas (`0.1.0-beta.N`, npm tag `beta`), and none is published yet. APIs, option names, the finding model and report formats may change before 1.0. See the [beta testing guide](/beta).
 - **Four rules only:** BFE-001, BFE-003, BFE-005 and BFE-006. Hardening middleware (security headers and similar) is not built.
 
 ## `not_assessed` is not a pass
@@ -24,6 +24,8 @@ A rule reports `not_assessed` when it cannot establish the facts: no evidence fi
 - **Severities are defaults.** `high` on BFE-006 is the registry default, not a judgment of your risk.
 - **Redaction works by name.** The audit logger masks values under sensitive names (`authorization`, `cookie`, `password` and similar) and secret-looking strings. A secret under an innocent name must be added to `sensitiveKeys`.
 - **The in-memory rate-limit store is per process.** With several processes or hosts, each has its own counts. Use a shared store (see the [deployment guide](/deployment#more-than-one-instance)).
+- **Evidence is hand-written.** `bug-free-eureka init` writes a template; you fill in the facts. Nothing checks them against your running app.
+- **No hardening middleware.** The Express adapter has a rate limiter and an audit logger only; it does not set security headers or body limits for you.
 - **Platforms:** CI tests Node.js 22, 24 and 26 on Linux, Windows and macOS. Docker, PM2, Nginx, Kubernetes and serverless setups are documented but not tested in CI.
 
 Each rule page lists its own known limits in its last section.

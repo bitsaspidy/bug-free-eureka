@@ -80,7 +80,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx changeset pre enter beta
+      # main may already be in beta pre mode (.changeset/pre.json, WO-012); enter it only if not.
+      - name: Enter beta pre mode (unless already in it)
+        shell: bash
+        run: |
+          if [ -f .changeset/pre.json ]; then
+            echo "Already in pre mode: $(node -p 'require("./.changeset/pre.json").tag')"
+          else
+            npx changeset pre enter beta
+          fi
       - run: npm run version-packages
       - name: Show the prerelease versions
         run: node -p '["core","express","cli"].map(p => require(`./packages/${p}/package.json`).version).join(" ")'

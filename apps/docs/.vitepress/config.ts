@@ -26,6 +26,7 @@ export default defineConfig({
         items: [
           { text: "Quickstart", link: "/quickstart" },
           { text: "Limitations", link: "/limitations" },
+          { text: "Beta testing", link: "/beta" },
         ],
       },
       {
