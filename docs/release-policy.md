@@ -1,0 +1,54 @@
+# Release policy
+
+How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`. **Nothing has been published yet.** The pipeline below is in place, but the first release waits for the owner checklist at the end of this page.
+
+## Rules
+
+- [SemVer](https://semver.org) and [Changesets](https://github.com/changesets/changesets). Before 1.0, a breaking change is a minor bump and its changeset says **BREAKING**.
+- The three packages are linked, so they share version numbers.
+- Only the owner (@bitsaspidy) approves a publish. Agents and contributors never publish, and they never create npm tokens or change repository or npm settings.
+- Publishing runs only from `main`, only in the [release workflow](https://github.com/bitsaspidy/bug-free-eureka/blob/main/.github/workflows/release.yml), only after the owner approves the `npm-release` environment.
+- npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) only, with [provenance](https://docs.npmjs.com/generating-provenance-statements). There is no `NPM_TOKEN` secret, and no workflow triggered by a pull request has publish credentials.
+- A bad release is fixed forward with a patch. `npm unpublish` is a last resort for leaked secrets or malware.
+
+## How a release happens
+
+1. **Changesets in PRs.** A PR that changes a published package adds a changeset (`npm run changeset`).
+2. **Version PR.** On every push to `main`, the release workflow's `verify` job runs lint, typecheck, tests, the build and the package checks. If no publish is pending, the `version` job opens or updates the **`chore(release): version packages`** PR. That PR bumps versions, writes `CHANGELOG.md` files, syncs the `version` constants in the sources (`scripts/sync-versions.mjs`) and updates `package-lock.json`.
+3. **Owner merges the version PR.** The next `verify` run sees package versions that are not on npm yet (`npm run release:status`) and starts the `publish` job.
+4. **Owner approves the `npm-release` environment.** Until then the job waits. After approval it builds, re-runs the package checks, runs `changeset publish` with `NPM_CONFIG_PROVENANCE=true` (the same as `npm publish --provenance`), pushes the release tags and creates GitHub releases.
+
+The version PR is opened by `github-actions[bot]` with the default `GITHUB_TOKEN`. GitHub does not start other workflows for such PRs, so CI does not run on it automatically. Close and reopen the PR to trigger CI, or push a commit to its branch.
+
+## Prereleases (`0.1.0-beta.N`)
+
+1. In a PR, run `npx changeset pre enter beta` and commit `.changeset/pre.json`. After merge, version PRs produce `0.1.0-beta.0`, `0.1.0-beta.1`, and so on.
+2. Prereleases are published under the npm dist-tag `beta`, so `npm install @bug-free-eureka/core` keeps installing the latest stable version. Testers use `npm install @bug-free-eureka/core@beta`.
+3. To leave beta, run `npx changeset pre exit` in a PR. The next version PR produces the stable version.
+
+CI runs this path as a dry run on every PR (the `Prerelease dry run` job): it enters beta mode, versions, builds, tests and installs the beta tarballs, and commits nothing.
+
+## Package checks (every PR and every release)
+
+`npm run build && npm run verify:packages` ([scripts/verify-packages.mjs](https://github.com/bitsaspidy/bug-free-eureka/blob/main/scripts/verify-packages.mjs)):
+
+- **Contents.** Each tarball holds only `dist/`, `README.md`, `LICENSE` and `package.json` (the CLI also ships `schema/`). Tests, fixtures and sources fail the check. No file may contain a build-machine path, and every source map must point inside its package.
+- **Metadata and types.** [`publint`](https://publint.dev) and [`@arethetypeswrong/cli`](https://arethetypeswrong.github.io) check the `exports` map and that types resolve for both `import` and `require`.
+- **Clean install.** The three tarballs are installed into a fresh temporary project, then ESM `import`, CJS `require`, `bug-free-eureka --version` and `bug-free-eureka audit` (on `examples/quickstart`) must work.
+
+`npm run verify:versions` checks that each package's exported `version` matches its `package.json`.
+
+## Owner checklist before the first publish
+
+None of this can be done by an agent. Check npm's docs at the time, because trusted-publishing details can change.
+
+1. **npm scope.** Create or confirm the npm organization `bug-free-eureka`, so you own the `@bug-free-eureka` scope. Check with `npm view @bug-free-eureka/core` (a 404 means the name is free) and `npm org ls bug-free-eureka`. Turn on 2FA for the account and the org.
+2. **GitHub environment.** In the repository settings, create the environment **`npm-release`**: add yourself as a required reviewer, turn on "Prevent self-review" only if another maintainer exists, and limit deployment branches to `main`.
+3. **Trusted publishers.** On npmjs.com, for each of `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli`, add a GitHub Actions trusted publisher: organization or user `bitsaspidy`, repository `bug-free-eureka`, workflow file `release.yml`, environment `npm-release`. If npm only allows this on an existing package, do a one-time manual publish of each package from your machine with 2FA first (see step 5), then add the trusted publisher.
+4. **After trusted publishing works**, in each package's npm settings, set publishing access to require 2FA and disallow tokens, so only the workflow can publish.
+5. **First publish.**
+   1. Decide on beta: merge a PR with `npx changeset pre enter beta` (recommended for v0.1).
+   2. Merge the version PR the workflow opens (after its CI passes; see the note above).
+   3. Approve the `npm-release` environment run.
+   4. Check the results: `npm view @bug-free-eureka/core@beta` (or the version), the provenance badge on npmjs.com, and the GitHub release and tags.
+6. **Branch protection.** Require the CI checks, including `Packages / *` and `Prerelease dry run`, on `main`.

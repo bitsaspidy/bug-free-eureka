@@ -46,7 +46,13 @@ export default defineConfig({
           { text: "BFE-006 Trusted proxy", link: "/rules/BFE-006" },
         ],
       },
-      { text: "Deployment", items: [{ text: "Deployment guide", link: "/deployment" }] },
+      {
+        text: "Deployment",
+        items: [
+          { text: "Deployment guide", link: "/deployment" },
+          { text: "Release policy", link: "/release-policy" },
+        ],
+      },
     ],
     search: { provider: "local" },
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: "Edit this page on GitHub" },
