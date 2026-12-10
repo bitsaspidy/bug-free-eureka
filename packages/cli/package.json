@@ -1,6 +1,6 @@
 {
   "name": "@bug-free-eureka/cli",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Command-line interface for Bug-Free Eureka.",
   "license": "Apache-2.0",
   "repository": {
@@ -48,7 +48,7 @@
     "prepack": "npm run build && node ../../scripts/copy-license.mjs"
   },
   "dependencies": {
-    "@bug-free-eureka/core": "0.1.0-beta.0",
+    "@bug-free-eureka/core": "0.1.0-beta.1",
     "zod": "4.6.7"
   }
 }
