@@ -73,6 +73,10 @@ No merge, no `npm publish`, no repo-settings changes, no `LICENSE` edits, no fin
 * Security: binds 127.0.0.1, GET-only, Host allowlist plus cross-site block, strict CSP. `AGENT_VIEW_TRUST_HOST=1` relaxes the Host check **only** for an isolated cloud container behind the app's preview proxy.
 * `.claude/hooks/agent-activity.js` appends every subagent start/stop to `.claude/agent-activity.log` (gitignored) and shows ▶/■ notices.
 
+## Codex mirror
+* `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` and `.codex/hooks/` mirror `CLAUDE.md`, `.claude/skills/`, `.claude/agents/` and `.claude/hooks/` for Codex sessions. The `.claude` files are the source of truth: change those first, then refresh the mirror.
+* `.codex/hooks.json` uses absolute paths to this checkout. Adjust them on another machine.
+
 ## How to run
 * Main thread as lead: `claude --agent eureka-lead`, then e.g. "start WO-001".
 * Or in any session: "use the eureka-lead workflow for WO-001".

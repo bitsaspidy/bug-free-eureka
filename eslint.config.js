@@ -12,6 +12,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "scripts/dev/**",
       ".claude/**",
+      ".codex/**",
     ],
   },
   js.configs.recommended,
