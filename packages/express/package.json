@@ -1,6 +1,6 @@
 {
   "name": "@bug-free-eureka/express",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Express adapter for Bug-Free Eureka.",
   "license": "Apache-2.0",
   "repository": {
@@ -44,7 +44,7 @@
     "prepack": "npm run build && node ../../scripts/copy-license.mjs"
   },
   "dependencies": {
-    "@bug-free-eureka/core": "0.0.0",
+    "@bug-free-eureka/core": "0.1.0-beta.0",
     "zod": "4.6.7"
   },
   "peerDependencies": {
