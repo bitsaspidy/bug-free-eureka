@@ -23,7 +23,7 @@ The version PR is opened by `github-actions[bot]` with the default `GITHUB_TOKEN
 ## Prereleases (`0.1.0-beta.N`)
 
 1. In a PR, run `npx changeset pre enter beta` and commit `.changeset/pre.json`. After merge, version PRs produce `0.1.0-beta.0`, `0.1.0-beta.1`, and so on. The WO-012 PR does this; once it is merged, `main` is in beta pre mode.
-2. Prereleases are published under the npm dist-tag `beta`, so `npm install @bug-free-eureka/core` keeps installing the latest stable version. Testers use `npm install @bug-free-eureka/core@beta`.
+2. Prereleases are published under the npm dist-tag `beta`. Testers use `npm install @bug-free-eureka/core@beta`. **Exception:** while a package has no stable version on npm, Changesets publishes its first prerelease to `latest` (npm needs a `latest` tag), so `npm install @bug-free-eureka/core` installs `0.1.0-beta.0` too until the first stable release.
 3. To leave beta, run `npx changeset pre exit` in a PR. The next version PR produces the stable version.
 
 CI runs this path as a dry run on every PR (the `Prerelease dry run` job): it enters beta mode (or keeps it, if `.changeset/pre.json` already exists), versions, builds, tests and installs the beta tarballs, and commits nothing.

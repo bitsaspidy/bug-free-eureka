@@ -12,7 +12,7 @@ Bug-Free Eureka's first releases are betas: `0.1.0-beta.N`. This page says how t
 
 ## Install a beta
 
-Betas use the npm dist-tag `beta`, so a plain `npm install` never picks one up by accident.
+Betas use the npm dist-tag `beta`. Until a stable version exists, the first beta is also npm's `latest`, so a plain `npm install` gets a beta too. Pin `@beta` or an exact version.
 
 ```bash
 npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
