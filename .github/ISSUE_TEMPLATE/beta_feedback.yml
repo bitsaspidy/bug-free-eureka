@@ -1,0 +1,64 @@
+name: Beta feedback
+description: Tell us how a 0.1.0 beta worked for you (install, CLI, Express middleware, docs).
+title: "[beta] "
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying the beta. See the [beta testing guide](https://github.com/bitsaspidy/bug-free-eureka/blob/main/docs/beta.md).
+        **Security vulnerabilities do not go here.** Report them privately: see SECURITY.md.
+        Do not paste tokens, passwords, cookies, OTPs, auth headers or internal hostnames. Redact them first.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npx bug-free-eureka --version`, or the package version / commit SHA.
+      placeholder: e.g. 0.1.0-beta.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: packages
+    attributes:
+      label: What did you try?
+      options:
+        - label: CLI audit (text / JSON / SARIF)
+        - label: CLI in CI (--fail-on, code scanning)
+        - label: Express rate limiter
+        - label: Express audit logger
+        - label: Core API directly
+        - label: Docs only
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version, ESM or CJS, Express 4 or 5, and how you deploy (Docker, PM2, Nginx, Kubernetes, serverless…).
+      placeholder: e.g. Ubuntu 24.04, Node 24, ESM, Express 5, Docker behind Nginx
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked
+  - type: textarea
+    id: problems
+    attributes:
+      label: What did not work or was confusing
+      description: Include steps and redacted output. Wrong verdicts (a pass or fail that does not match your app, or an unexpected not_assessed) are especially useful.
+    validations:
+      required: true
+  - type: dropdown
+    id: blocker
+    attributes:
+      label: Would this stop you using it?
+      options:
+        - "No"
+        - "Yes, it blocks me"
+        - Not sure
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed secrets and internal hostnames from everything above.
+          required: true

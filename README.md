@@ -35,7 +35,7 @@ Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog
 
 ### Install (after the first release)
 
-Not available yet: nothing is on npm until the owner publishes the first release (see the [release policy](docs/release-policy.md)). After that, install the packages you need. The first releases are planned as betas, so use the `beta` tag until a stable version exists:
+Not available yet: nothing is on npm until the owner publishes the first release (see the [release policy](docs/release-policy.md)). After that, install the packages you need. The repository is set up to release `0.1.0-beta.0` first (see the [beta testing guide](docs/beta.md)), so use the `beta` tag until a stable version exists:
 
 ```bash
 npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
@@ -129,7 +129,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-009 | Documentation site (quickstart, config reference, deployment) | ✅ Done ([#27](https://github.com/bitsaspidy/bug-free-eureka/pull/27)) |
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
-| WO-012 | External beta | ⏳ To do |
+| WO-012 | External beta (beta pre mode, testing guide, feedback template; not published yet) | 🔄 In progress ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36)) |
 | WO-013 | Stable v1.0.0 | ⏳ To do |
 | WO-014 | Post-launch improvement | ⏳ To do |
 

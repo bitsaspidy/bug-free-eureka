@@ -16,6 +16,6 @@ Status: `todo` · `in-progress` · `review` (PR open) · `done` (merged by owner
 | WO-009 | Docs (VitePress, quickstart, config ref, limitations, deployment) | docs-community | Independent dev can run examples | done | [PR #27](https://github.com/bitsaspidy/bug-free-eureka/pull/27) |
 | WO-010 | Publishing (Changesets, package validation, OIDC, provenance) | devops-release | Prerelease installs cleanly | done | [PR #33](https://github.com/bitsaspidy/bug-free-eureka/pull/33) |
 | WO-011 | Sponsors & governance | docs-community | Policies & funding understandable | done | [PR #34](https://github.com/bitsaspidy/bug-free-eureka/pull/34) |
-| WO-012 | External beta | eureka-lead | Blockers resolved | todo | — |
+| WO-012 | External beta | eureka-lead | Blockers resolved | review | [PR #36](https://github.com/bitsaspidy/bug-free-eureka/pull/36) |
 | WO-013 | Stable v1.0.0 | all | All release gates pass | todo | — |
 | WO-014 | Post-launch improvement | eureka-lead | Roadmap reflects adoption | todo | — |
