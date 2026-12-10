@@ -1,5 +1,13 @@
 # @bug-free-eureka/express
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 9ee2ea1: Package READMEs: describe the beta and how to install it (the core README on npm still said "placeholder").
+- Updated dependencies [9ee2ea1]
+  - @bug-free-eureka/core@0.1.0-beta.1
+
 ## 0.1.0-beta.0
 
 ### Minor Changes
