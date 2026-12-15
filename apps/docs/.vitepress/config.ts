@@ -45,6 +45,7 @@ export default defineConfig({
           { text: "BFE-003 Request-size limit", link: "/rules/BFE-003" },
           { text: "BFE-005 Sensitive logging", link: "/rules/BFE-005" },
           { text: "BFE-006 Trusted proxy", link: "/rules/BFE-006" },
+          { text: "BFE-007 Stack traces", link: "/rules/BFE-007" },
         ],
       },
       {

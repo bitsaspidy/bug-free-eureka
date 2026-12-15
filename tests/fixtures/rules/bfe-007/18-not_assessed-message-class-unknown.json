@@ -1,0 +1,23 @@
+{
+  "name": "not_assessed-message-class-unknown",
+  "description": "message sent, error class unknown",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "sent",
+          "errorObject": "not_sent",
+          "errorClass": "unknown"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

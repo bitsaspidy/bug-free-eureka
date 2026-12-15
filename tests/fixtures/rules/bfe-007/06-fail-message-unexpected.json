@@ -1,0 +1,23 @@
+{
+  "name": "fail-message-unexpected",
+  "description": "handler sends err.message of unexpected errors",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

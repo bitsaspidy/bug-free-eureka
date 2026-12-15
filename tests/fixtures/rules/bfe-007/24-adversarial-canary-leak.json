@@ -1,0 +1,38 @@
+{
+  "name": "adversarial-canary-leak",
+  "description": "canaries in locations and limitsHit never echoed",
+  "overrides": {
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"]
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "CANARY123 secret:1",
+        "response": {
+          "stack": "sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      },
+      {
+        "kind": "custom-handler",
+        "scope": "route",
+        "location": "a b:1",
+        "response": {
+          "stack": "not_sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "fail-stack-sent",
+  "description": "handler sends err.stack",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

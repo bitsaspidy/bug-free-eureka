@@ -1,0 +1,9 @@
+{
+  "name": "pass-no-declarations",
+  "description": "catch-all handler replaces default, nothing else declared",
+  "overrides": {},
+  "expected": {
+    "status": "pass",
+    "confidence": "low"
+  }
+}

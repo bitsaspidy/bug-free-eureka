@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-nodeenv-non-literal",
+  "description": "default handler, NODE_ENV non-literal",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    },
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "non-literal"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

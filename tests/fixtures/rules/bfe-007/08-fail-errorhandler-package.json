@@ -1,0 +1,17 @@
+{
+  "name": "fail-errorhandler-package",
+  "description": "errorhandler mounted unconditionally",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "errorhandler-package",
+        "scope": "global",
+        "location": "src/app.ts:30"
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}
