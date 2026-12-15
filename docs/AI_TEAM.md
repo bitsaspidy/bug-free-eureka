@@ -39,6 +39,7 @@ Project (`.claude/skills/`):
 | `redaction-check` | qa, security | canary secrets through every output path |
 | `ci-hardening` | devops-release, security | SHA pinning, least privilege, OIDC publish |
 | `release-gate` | lead | 9-point go/no-go with evidence |
+| `wiki-sync` | lead, docs-community | update the GitHub wiki after every merge or npm publish (owner rule) |
 | `security-testing` | security-tester | attack playbook: redaction bypass, IP spoofing, limiter bypass, DoS, scanner traversal/no-exec, pollution, output injection, CLI, supply chain |
 | `dependency-watch` | security-tester | latest versions vs Node 22/24/26, peers & lock-step plugin groups, cooldown, advisories → upgrade proposal (uses `scripts/dev/dep-report.mjs`) |
 
