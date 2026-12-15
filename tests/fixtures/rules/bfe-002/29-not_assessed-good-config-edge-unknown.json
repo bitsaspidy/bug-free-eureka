@@ -1,0 +1,28 @@
+{
+  "name": "not_assessed-good-config-edge-unknown",
+  "description": "E1",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": ["https://app.example.com"],
+            "patterns": []
+          },
+          "credentials": "yes"
+        }
+      ]
+    },
+    "edge": {
+      "addsCorsHeaders": "unknown"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

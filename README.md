@@ -74,7 +74,7 @@ npx bug-free-eureka audit --format sarif --output results.sarif --fail-on high
 | [BFE-003](docs/rules/BFE-003.md) | Missing request-size limit | medium | Implemented |
 | [BFE-005](docs/rules/BFE-005.md) | Sensitive data in configured logging | high | Implemented |
 | [BFE-006](docs/rules/BFE-006.md) | Unsafe trusted-proxy configuration | high | Implemented |
-| BFE-002 | Unsafe CORS on sensitive endpoints | high | Planned (v0.3) |
+| [BFE-002](docs/rules/BFE-002.md) | Unsafe CORS on sensitive endpoints | high | Implemented |
 | BFE-004 | Missing declared login rate-limit policy | high | Planned (v0.3) |
 | BFE-007 | Stack traces in production error handling | medium | Planned (v0.3) |
 | BFE-008 | Insecure session-cookie properties | high | Planned (v0.3) |

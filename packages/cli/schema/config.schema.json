@@ -31,6 +31,23 @@
           },
           "additionalProperties": false
         },
+        "BFE-002": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Run this rule. Default: true.",
+              "type": "boolean"
+            },
+            "evidence": {
+              "description": "Path, relative to the project root, of a JSON file with this rule's input.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "\\.json$"
+            }
+          },
+          "additionalProperties": false
+        },
         "BFE-003": {
           "type": "object",
           "properties": {

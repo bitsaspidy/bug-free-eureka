@@ -1,0 +1,25 @@
+{
+  "name": "fail-unanchored-sensitive",
+  "description": "F6",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^https://example\\.com"]
+          },
+          "credentials": "no"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}
