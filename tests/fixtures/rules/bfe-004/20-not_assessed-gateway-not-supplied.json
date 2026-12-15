@@ -1,0 +1,28 @@
+{
+  "name": "not_assessed-gateway-not-supplied",
+  "description": "gateway declared, config not supplied",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/auth.ts:12",
+        "limiterIds": []
+      }
+    ],
+    "deployment": {
+      "instances": "single",
+      "gateway": {
+        "present": "yes",
+        "rateLimitConfig": "not_supplied",
+        "appReachableDirectly": "unknown"
+      }
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

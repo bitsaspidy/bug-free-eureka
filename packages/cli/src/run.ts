@@ -13,7 +13,7 @@ const HELP = `Usage: ${NAME} <command> [options]
 
 Commands:
   init     Write a default ${NAME}.config.json (never overwrites without --force)
-  audit    Run the built-in rules (BFE-001, BFE-003, BFE-005, BFE-006) on your evidence files
+  audit    Run the built-in rules (BFE-001, BFE-003, BFE-004, BFE-005, BFE-006) on your evidence files
 
 Options:
   -h, --help       Show help

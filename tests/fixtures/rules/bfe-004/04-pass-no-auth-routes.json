@@ -1,0 +1,9 @@
+{
+  "name": "pass-no-auth-routes",
+  "description": "complete coverage, no auth routes observed",
+  "overrides": {},
+  "expected": {
+    "status": "pass",
+    "confidence": "low"
+  }
+}

@@ -85,7 +85,7 @@ describe("docs/quickstart.md", () => {
     expect(init()).toBe(2);
     const text = audit(dir);
     expect(text.code).toBe(0);
-    expect(text.stdout).toContain("4 not assessed");
+    expect(text.stdout).toContain("5 not assessed");
   });
 });
 

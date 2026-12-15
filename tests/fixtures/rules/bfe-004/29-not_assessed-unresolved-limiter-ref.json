@@ -1,0 +1,21 @@
+{
+  "name": "not_assessed-unresolved-limiter-ref",
+  "description": "route references a limiter that was not resolved",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/auth.ts:12",
+        "limiterIds": ["missing"]
+      }
+    ],
+    "limiters": []
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

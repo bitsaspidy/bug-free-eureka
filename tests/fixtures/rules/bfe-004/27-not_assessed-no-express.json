@@ -1,0 +1,14 @@
+{
+  "name": "not_assessed-no-express",
+  "description": "no Express app",
+  "overrides": {
+    "app": {
+      "expressAppFound": false,
+      "expressMajor": "unknown"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

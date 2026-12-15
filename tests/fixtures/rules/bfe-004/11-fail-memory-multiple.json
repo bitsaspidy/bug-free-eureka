@@ -1,0 +1,47 @@
+{
+  "name": "fail-memory-multiple",
+  "description": "in-memory store with multiple instances",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/auth.ts:12",
+        "limiterIds": ["l1"]
+      }
+    ],
+    "limiters": [
+      {
+        "id": "l1",
+        "source": "bfe-express",
+        "location": "src/auth.ts:10",
+        "max": {
+          "state": "literal",
+          "value": 5
+        },
+        "windowMs": {
+          "state": "literal",
+          "value": 900000
+        },
+        "key": "ip",
+        "store": "memory",
+        "storeFailMode": "fail-closed",
+        "skipPresent": false
+      }
+    ],
+    "deployment": {
+      "instances": "multiple",
+      "gateway": {
+        "present": "no",
+        "rateLimitConfig": "not_supplied",
+        "appReachableDirectly": "unknown"
+      }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}
