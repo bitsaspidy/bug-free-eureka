@@ -1,0 +1,25 @@
+{
+  "name": "pass-cookie-session-app-tls",
+  "description": "cookie-session, secure default, TLS ends in the app",
+  "overrides": {
+    "deployment": {
+      "tlsTermination": "app",
+      "trustProxy": "off"
+    },
+    "cookies": [
+      {
+        "kind": "cookie-session",
+        "secure": {
+          "state": "default"
+        },
+        "httpOnly": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

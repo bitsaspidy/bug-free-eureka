@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-name-non-literal",
+  "description": "N2",
+  "overrides": {
+    "cookies": [
+      {
+        "name": {
+          "state": "non-literal"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

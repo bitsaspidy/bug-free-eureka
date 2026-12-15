@@ -1,0 +1,15 @@
+{
+  "name": "not_assessed-invalid-input-canary",
+  "description": "unknown key carrying a canary is rejected, value never echoed",
+  "overrides": {
+    "cookies": [
+      {
+        "secretValue": "CANARY1-hunter2"
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

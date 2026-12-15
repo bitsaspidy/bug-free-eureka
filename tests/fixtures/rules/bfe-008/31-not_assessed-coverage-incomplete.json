@@ -1,0 +1,14 @@
+{
+  "name": "not_assessed-coverage-incomplete",
+  "description": "pass plus incomplete scan is not a pass",
+  "overrides": {
+    "coverage": {
+      "complete": false,
+      "limitsHit": ["parse-error:src/app.ts"]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

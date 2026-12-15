@@ -1,0 +1,18 @@
+{
+  "name": "pass-auto-trust-proxy-on",
+  "description": "S7: secure auto behind proxy with trust proxy on",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

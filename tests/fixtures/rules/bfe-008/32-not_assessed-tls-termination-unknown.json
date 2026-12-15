@@ -1,0 +1,21 @@
+{
+  "name": "not_assessed-tls-termination-unknown",
+  "description": "S5",
+  "overrides": {
+    "deployment": {
+      "tlsTermination": "unknown"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "not_assessed-res-cookie-purpose-unknown",
+  "description": "D2",
+  "overrides": {
+    "cookies": [
+      {
+        "kind": "res-cookie",
+        "purpose": "unknown",
+        "secret": {
+          "state": "not-applicable"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}
