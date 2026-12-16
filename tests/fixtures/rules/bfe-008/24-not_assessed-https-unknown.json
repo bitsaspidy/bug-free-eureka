@@ -1,0 +1,20 @@
+{
+  "name": "not_assessed-https-unknown",
+  "description": "S4",
+  "overrides": {
+    "deployment": {
+      "https": "unknown"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

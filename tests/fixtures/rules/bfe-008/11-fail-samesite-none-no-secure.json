@@ -1,0 +1,21 @@
+{
+  "name": "fail-samesite-none-no-secure",
+  "description": "C4 and S2",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "default"
+        },
+        "sameSite": {
+          "state": "literal",
+          "value": "none"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

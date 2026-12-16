@@ -1,0 +1,18 @@
+{
+  "name": "fail-httponly-false",
+  "description": "H1",
+  "overrides": {
+    "cookies": [
+      {
+        "httpOnly": {
+          "state": "literal",
+          "value": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

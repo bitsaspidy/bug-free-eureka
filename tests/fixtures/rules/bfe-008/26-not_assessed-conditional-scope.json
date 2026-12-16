@@ -1,0 +1,15 @@
+{
+  "name": "not_assessed-conditional-scope",
+  "description": "D1",
+  "overrides": {
+    "cookies": [
+      {
+        "scope": "conditional"
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

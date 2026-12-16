@@ -19,7 +19,7 @@ The CLI reads one JSON config file, `bug-free-eureka.config.json` by default (`-
 |---|---|---|
 | `$schema` | no | JSON Schema for editor completion and validation. The file is [`packages/cli/schema/config.schema.json`](https://github.com/bitsaspidy/bug-free-eureka/blob/main/packages/cli/schema/config.schema.json). |
 | `version` | yes | Must be `1`. |
-| `rules` | no | One entry per rule ID: `BFE-001`, `BFE-003`, `BFE-005`, `BFE-006`. Unknown rule IDs and unknown keys are an error (exit `2`). |
+| `rules` | no | One entry per rule ID: `BFE-001`, `BFE-003`, `BFE-005`, `BFE-006`, `BFE-008`. Unknown rule IDs and unknown keys are an error (exit `2`). |
 | `rules.<id>.enabled` | no | `true` (default) runs the rule; `false` leaves it out of the report. |
 | `rules.<id>.evidence` | no | Path to the rule's evidence file, relative to the project root, ending in `.json`, at most 1000 characters. Without it, the rule is **not assessed**. |
 
@@ -33,6 +33,7 @@ An evidence file is the rule's input as JSON: a description of your app and depl
 | [BFE-003](/rules/BFE-003) | `RequestSizeInput` | Body parsers, upload limits, proxy and server caps |
 | [BFE-005](/rules/BFE-005) | `SensitiveLoggingInput` | Loggers and what they log, with redaction settings |
 | [BFE-006](/rules/BFE-006) | `TrustedProxyInput` | Deployment topology and the `trust proxy` setting |
+| [BFE-008](/rules/BFE-008) | `SessionCookiesInput` | Session-cookie options, HTTPS and trust proxy deployment facts |
 
 ## Limits
 

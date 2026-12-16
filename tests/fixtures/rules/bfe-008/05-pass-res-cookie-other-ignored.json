@@ -1,0 +1,32 @@
+{
+  "name": "pass-res-cookie-other-ignored",
+  "description": "a non-session res.cookie with weak options is ignored",
+  "overrides": {
+    "cookies": [
+      {},
+      {
+        "kind": "res-cookie",
+        "purpose": "other",
+        "secure": {
+          "state": "default"
+        },
+        "httpOnly": {
+          "state": "default"
+        },
+        "sameSite": {
+          "state": "default"
+        },
+        "name": {
+          "state": "default"
+        },
+        "secret": {
+          "state": "not-applicable"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}
