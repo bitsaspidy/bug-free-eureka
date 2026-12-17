@@ -1,5 +1,24 @@
 # @bug-free-eureka/cli
 
+## 0.1.0-beta.2
+
+### Minor Changes
+
+- f9e216e: Add rule BFE-002 (unsafe CORS on sensitive endpoints): Zod-validated `CorsInput`, declared-evidence decision table (credentialed wildcard or reflected origin, `null` origin, unanchored origin patterns, broad origins on sensitive routes), and CLI support through the `BFE-002` config key. Origin patterns are checked against a strict allowlist grammar (string scanning, never executed); broad forms fail and unrecognised forms are not assessed.
+- f1c8267: Add rule BFE-004 (missing declared login rate-limit policy): Zod-validated `LoginRateLimitInput`, one aggregated finding per scan, limiter and gateway-policy judging (unbounded limit, spoofable key, in-memory store with multiple instances, excessive rate), `not_assessed` for undeclared gateway config and non-literal options. The CLI accepts `rules.BFE-004` in its config.
+  
+  BFE-004 2.0.0: duplicate limiter or route ids are rejected as invalid input (result no longer depends on order); unidentified stores with an unknown instance count and shared stores with an unknown failure mode on multiple instances are `not_assessed`; new optional `deployment.trustProxy` makes `req.ip`-keyed limiters fail when every hop is trusted and `not_assessed` when trust is unknown behind a possible proxy.
+- 4a299bd: Add rule BFE-007 (stack traces in production error handling): Zod-validated `StackTracesInput`, a decision table for custom error handlers, the `errorhandler` package and Express's default handler against the declared `NODE_ENV`, and `builtinRules` registration. The CLI accepts `BFE-007` in its config and schema.
+- f7f3844: Add rule BFE-008 (insecure session-cookie properties): checks declared express-session, cookie-session and res.cookie options (Secure, HttpOnly, SameSite, lifetime, default name, secret source). The CLI accepts a `BFE-008` entry in the config.
+
+### Patch Changes
+
+- Updated dependencies [f9e216e]
+- Updated dependencies [f1c8267]
+- Updated dependencies [4a299bd]
+- Updated dependencies [f7f3844]
+  - @bug-free-eureka/core@0.1.0-beta.2
+
 ## 0.1.0-beta.1
 
 ### Patch Changes
