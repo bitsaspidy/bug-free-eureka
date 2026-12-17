@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-canary-leak",
+  "description": "canaries in locations and limitsHit never reach output",
+  "overrides": {
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"],
+      "unresolvedMiddleware": false
+    },
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "CANARY123 secret:1",
+        "limiterIds": []
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}
