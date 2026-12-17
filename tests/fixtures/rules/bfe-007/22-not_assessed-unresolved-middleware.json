@@ -1,0 +1,13 @@
+{
+  "name": "not_assessed-unresolved-middleware",
+  "description": "dynamic middleware, nothing resolved",
+  "overrides": {
+    "coverage": {
+      "unresolvedMiddleware": true
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

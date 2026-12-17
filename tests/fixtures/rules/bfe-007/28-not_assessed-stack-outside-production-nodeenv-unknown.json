@@ -1,0 +1,27 @@
+{
+  "name": "28-not_assessed-stack-outside-production-nodeenv-unknown",
+  "description": "stack sent outside production only, NODE_ENV unknown",
+  "overrides": {
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "unknown"
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent-outside-production",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

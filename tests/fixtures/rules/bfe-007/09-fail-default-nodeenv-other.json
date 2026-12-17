@@ -1,0 +1,17 @@
+{
+  "name": "fail-default-nodeenv-other",
+  "description": "default handler, NODE_ENV=development in production",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    },
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "other"
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

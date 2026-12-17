@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-production-not-declared",
+  "description": "default handler, no production environment",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    },
+    "environment": {
+      "production": "not_declared",
+      "nodeEnv": "other"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}
