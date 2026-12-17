@@ -28,4 +28,6 @@ A rule reports `not_assessed` when it cannot establish the facts: no evidence fi
 - **No hardening middleware.** The Express adapter has a rate limiter and an audit logger only; it does not set security headers or body limits for you.
 - **Platforms:** CI tests Node.js 22, 24 and 26 on Linux, Windows and macOS. Docker, PM2, Nginx, Kubernetes and serverless setups are documented but not tested in CI.
 
+See also [Compatibility](/compatibility) and the [threat model](/threat-model).
+
 Each rule page lists its own known limits in its last section.
