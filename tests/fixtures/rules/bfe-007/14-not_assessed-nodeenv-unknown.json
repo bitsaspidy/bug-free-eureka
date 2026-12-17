@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-nodeenv-unknown",
+  "description": "default handler, NODE_ENV not declared",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    },
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "unknown"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

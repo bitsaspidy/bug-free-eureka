@@ -7,7 +7,15 @@ export const CONFIG_SCHEMA_URL =
   "https://raw.githubusercontent.com/bitsaspidy/bug-free-eureka/main/packages/cli/schema/config.schema.json";
 
 /** Rule ids the CLI knows. Must match core's `builtinRules` (checked by a test). */
-export const RULE_IDS = ["BFE-001", "BFE-003", "BFE-004", "BFE-005", "BFE-006", "BFE-008"] as const;
+export const RULE_IDS = [
+  "BFE-001",
+  "BFE-003",
+  "BFE-004",
+  "BFE-005",
+  "BFE-006",
+  "BFE-007",
+  "BFE-008",
+] as const;
 export type RuleId = (typeof RULE_IDS)[number];
 
 const ruleConfigSchema = z.strictObject({
@@ -31,6 +39,7 @@ export const configSchema = z.strictObject({
       "BFE-004": ruleConfigSchema.optional(),
       "BFE-005": ruleConfigSchema.optional(),
       "BFE-006": ruleConfigSchema.optional(),
+      "BFE-007": ruleConfigSchema.optional(),
       "BFE-008": ruleConfigSchema.optional(),
     })
     .default({}),

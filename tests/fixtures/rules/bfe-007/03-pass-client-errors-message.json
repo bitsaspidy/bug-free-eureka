@@ -1,0 +1,23 @@
+{
+  "name": "pass-client-errors-message",
+  "description": "message sent for client errors only",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "sent",
+          "errorObject": "not_sent",
+          "errorClass": "client-errors-only"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

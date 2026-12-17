@@ -4,6 +4,7 @@ import { bfe003 } from "./bfe-003-request-size.js";
 import { bfe004 } from "./bfe-004-login-rate-limit.js";
 import { bfe005 } from "./bfe-005-sensitive-logging.js";
 import { bfe006 } from "./bfe-006-trusted-proxy.js";
+import { bfe007 } from "./bfe-007-stack-traces.js";
 import { bfe008 } from "./bfe-008-session-cookies.js";
 
 export { bfe001, evaluateSecurityHeaders } from "./bfe-001-security-headers.js";
@@ -25,6 +26,12 @@ export {
 } from "./bfe-005-input.js";
 export { bfe006, evaluateTrustedProxy } from "./bfe-006-trusted-proxy.js";
 export { trustedProxyInputSchema, type TrustedProxyInput } from "./bfe-006-input.js";
+export { bfe007, evaluateStackTraces } from "./bfe-007-stack-traces.js";
+export {
+  stackTracesInputSchema,
+  type ErrorHandlerDeclaration,
+  type StackTracesInput,
+} from "./bfe-007-input.js";
 export { bfe008, evaluateSessionCookies } from "./bfe-008-session-cookies.js";
 export {
   sessionCookiesInputSchema,
@@ -45,5 +52,6 @@ export const builtinRules: readonly Rule<unknown>[] = [
   bfe004,
   bfe005,
   bfe006,
+  bfe007,
   bfe008,
 ];
