@@ -1,0 +1,14 @@
+{
+  "name": "not_assessed-conditional",
+  "description": "G2",
+  "overrides": {
+    "cors": {
+      "state": "conditional",
+      "configs": []
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

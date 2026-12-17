@@ -35,7 +35,7 @@ describe("built bin against the clean external example project", () => {
     expect(r.code).toBe(1);
     expect(r.stderr).toBe("");
     const report = JSON.parse(r.stdout) as { summary: Record<string, number> };
-    expect(report.summary).toEqual({ passed: 0, failed: 2, warnings: 0, notAssessed: 4 });
+    expect(report.summary).toEqual({ passed: 0, failed: 2, warnings: 0, notAssessed: 5 });
   });
 
   it("audit --fail-on critical --format sarif --output exits 0 and writes SARIF", async () => {

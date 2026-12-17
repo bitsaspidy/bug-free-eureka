@@ -9,6 +9,7 @@ export const CONFIG_SCHEMA_URL =
 /** Rule ids the CLI knows. Must match core's `builtinRules` (checked by a test). */
 export const RULE_IDS = [
   "BFE-001",
+  "BFE-002",
   "BFE-003",
   "BFE-004",
   "BFE-005",
@@ -35,6 +36,7 @@ export const configSchema = z.strictObject({
   rules: z
     .strictObject({
       "BFE-001": ruleConfigSchema.optional(),
+      "BFE-002": ruleConfigSchema.optional(),
       "BFE-003": ruleConfigSchema.optional(),
       "BFE-004": ruleConfigSchema.optional(),
       "BFE-005": ruleConfigSchema.optional(),

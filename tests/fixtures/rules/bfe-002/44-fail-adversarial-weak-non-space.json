@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-weak-non-space",
+  "description": "F4",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^\\S+$"]
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

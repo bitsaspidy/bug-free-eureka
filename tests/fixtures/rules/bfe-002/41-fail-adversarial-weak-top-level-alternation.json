@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-weak-top-level-alternation",
+  "description": "F4",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^https://a\\.com|b\\.com$"]
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

@@ -3,6 +3,7 @@
   "version": 1,
   "rules": {
     "BFE-001": { "enabled": true },
+    "BFE-002": { "enabled": true },
     "BFE-003": { "enabled": true },
     "BFE-005": { "enabled": true },
     "BFE-006": { "evidence": "security/bfe-006-fixed.json" }

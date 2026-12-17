@@ -1,0 +1,23 @@
+{
+  "name": "not_assessed-wildcard-sensitivity-unknown",
+  "description": "U2",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "unknown",
+          "origin": {
+            "kind": "any"
+          },
+          "credentials": "no"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "fail-wildcard-sensitive",
+  "description": "F5",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "route",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "any"
+          },
+          "credentials": "no"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

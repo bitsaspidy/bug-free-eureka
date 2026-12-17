@@ -107,7 +107,7 @@ describe("audit exit codes", () => {
     const dir = await tempDir();
     const r = await cli(["audit"], dir);
     expect(r.code).toBe(0);
-    expect(r.stdout).toMatch(/0 failed, 0 warnings, 7 not assessed, 0 passed/);
+    expect(r.stdout).toMatch(/0 failed, 0 warnings, 8 not assessed, 0 passed/);
     expect(r.stdout).toMatch(/NOT ASSESSED \(not a pass\) BFE-001/);
     expect(r.stderr).toMatch(/No bug-free-eureka.config.json found/);
   });
@@ -214,7 +214,7 @@ describe("audit output", () => {
       toolVersion: version,
       generatedAt: "2026-01-02T03:04:05.000Z",
       scanScope: ["bug-free-eureka.config.json", "security/bfe-001.json", "security/bfe-006.json"],
-      summary: { passed: 0, failed: 2, warnings: 0, notAssessed: 4 },
+      summary: { passed: 0, failed: 2, warnings: 0, notAssessed: 5 },
     });
     expect(r.stderr).toBe("");
   });
