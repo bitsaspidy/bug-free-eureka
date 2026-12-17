@@ -1,0 +1,32 @@
+{
+  "name": "adversarial-fail-outranks-unknown",
+  "description": "F1",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "function",
+            "alwaysAllows": false
+          },
+          "credentials": "yes"
+        },
+        {
+          "scope": "route",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "reflect"
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

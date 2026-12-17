@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-space-null",
+  "description": "F3",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": ["  null "],
+            "patterns": []
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

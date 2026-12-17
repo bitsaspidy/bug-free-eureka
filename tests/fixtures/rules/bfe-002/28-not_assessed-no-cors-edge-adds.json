@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-no-cors-edge-adds",
+  "description": "N2",
+  "overrides": {
+    "cors": {
+      "state": "not_set",
+      "configs": []
+    },
+    "edge": {
+      "addsCorsHeaders": "yes"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

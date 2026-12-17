@@ -1,0 +1,27 @@
+{
+  "name": "26-fail-stack-outside-production-nodeenv-unset",
+  "description": "stack sent when NODE_ENV !== production, NODE_ENV unset",
+  "overrides": {
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "unset"
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent-outside-production",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "adversarial-canary-leak",
+  "description": "F3",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": ["https://CANARY_ORIGIN_9f3a.evil.test", "null"],
+            "patterns": ["CANARY_PATTERN_7c21<script>alert(1)</script>"]
+          },
+          "credentials": "yes",
+          "location": "../../etc/passwd:CANARY_LOC_55"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

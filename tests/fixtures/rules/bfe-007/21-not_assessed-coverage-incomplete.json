@@ -1,0 +1,14 @@
+{
+  "name": "not_assessed-coverage-incomplete",
+  "description": "scan limits hit, nothing resolved",
+  "overrides": {
+    "coverage": {
+      "complete": false,
+      "limitsHit": ["max-files"]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "not_assessed-conditional-handler",
+  "description": "stack-sending handler behind a condition",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "conditional",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent",
+          "message": "sent",
+          "errorObject": "sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

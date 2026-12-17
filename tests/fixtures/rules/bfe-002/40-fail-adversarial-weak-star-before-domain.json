@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-weak-star-before-domain",
+  "description": "F4",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^https://.*example\\.com$"]
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

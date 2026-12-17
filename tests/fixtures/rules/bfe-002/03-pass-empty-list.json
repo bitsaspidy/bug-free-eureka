@@ -1,0 +1,25 @@
+{
+  "name": "pass-empty-list",
+  "description": "P1",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "unknown",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": []
+          },
+          "credentials": "unknown"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

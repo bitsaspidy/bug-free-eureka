@@ -1,0 +1,63 @@
+{
+  "name": "pass-all-four-kinds",
+  "description": "four auth kinds share one good limiter",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r0",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/a0.ts:1",
+        "limiterIds": ["l1"]
+      },
+      {
+        "id": "r1",
+        "kind": "token",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/a1.ts:1",
+        "limiterIds": ["l1"]
+      },
+      {
+        "id": "r2",
+        "kind": "password-reset",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/a2.ts:1",
+        "limiterIds": ["l1"]
+      },
+      {
+        "id": "r3",
+        "kind": "otp-verify",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/a3.ts:1",
+        "limiterIds": ["l1"]
+      }
+    ],
+    "limiters": [
+      {
+        "id": "l1",
+        "source": "bfe-express",
+        "location": "src/auth.ts:10",
+        "max": {
+          "state": "literal",
+          "value": 5
+        },
+        "windowMs": {
+          "state": "literal",
+          "value": 900000
+        },
+        "key": "ip",
+        "store": "memory",
+        "storeFailMode": "fail-closed",
+        "skipPresent": false
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

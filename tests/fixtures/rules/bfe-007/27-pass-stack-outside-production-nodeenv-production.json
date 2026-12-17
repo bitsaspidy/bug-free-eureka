@@ -1,0 +1,27 @@
+{
+  "name": "27-pass-stack-outside-production-nodeenv-production",
+  "description": "stack sent outside production only, NODE_ENV=production",
+  "overrides": {
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "production"
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent-outside-production",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

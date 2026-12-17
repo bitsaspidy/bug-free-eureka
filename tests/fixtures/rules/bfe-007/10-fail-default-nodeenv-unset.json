@@ -1,0 +1,17 @@
+{
+  "name": "fail-default-nodeenv-unset",
+  "description": "default handler, NODE_ENV unset in production env",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    },
+    "environment": {
+      "production": "declared",
+      "nodeEnv": "unset"
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

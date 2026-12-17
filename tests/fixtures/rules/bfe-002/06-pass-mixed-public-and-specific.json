@@ -1,0 +1,33 @@
+{
+  "name": "pass-mixed-public-and-specific",
+  "description": "P2",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "route",
+          "sensitive": "no",
+          "origin": {
+            "kind": "any"
+          },
+          "credentials": "no"
+        },
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": ["https://app.example.com"],
+            "patterns": []
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

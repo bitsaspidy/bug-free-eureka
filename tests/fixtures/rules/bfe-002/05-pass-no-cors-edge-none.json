@@ -1,0 +1,17 @@
+{
+  "name": "pass-no-cors-edge-none",
+  "description": "N1",
+  "overrides": {
+    "cors": {
+      "state": "not_set",
+      "configs": []
+    },
+    "edge": {
+      "addsCorsHeaders": "no"
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

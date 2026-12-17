@@ -1,0 +1,13 @@
+{
+  "name": "not_assessed-default-unknown",
+  "description": "cannot tell who answers errors",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "unknown"
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

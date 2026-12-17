@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-errorhandler-conditional",
+  "description": "errorhandler mounted in a condition",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "errorhandler-package",
+        "scope": "conditional",
+        "location": "src/app.ts:30"
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

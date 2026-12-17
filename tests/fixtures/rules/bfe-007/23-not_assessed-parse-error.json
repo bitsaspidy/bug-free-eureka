@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-parse-error",
+  "description": "input fails validation",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/a.ts:1"
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

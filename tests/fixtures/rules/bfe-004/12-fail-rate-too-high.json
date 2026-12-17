@@ -1,0 +1,39 @@
+{
+  "name": "fail-rate-too-high",
+  "description": "100000 attempts per minute",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/auth.ts:12",
+        "limiterIds": ["l1"]
+      }
+    ],
+    "limiters": [
+      {
+        "id": "l1",
+        "source": "bfe-express",
+        "location": "src/auth.ts:10",
+        "max": {
+          "state": "literal",
+          "value": 100000
+        },
+        "windowMs": {
+          "state": "literal",
+          "value": 60000
+        },
+        "key": "ip",
+        "store": "memory",
+        "storeFailMode": "fail-closed",
+        "skipPresent": false
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

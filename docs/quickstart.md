@@ -32,7 +32,7 @@ The report starts like this (shortened):
 
 ```text
 Bug-Free Eureka 0.0.0 audit
-Summary: 1 failed, 0 warnings, 3 not assessed, 0 passed
+Summary: 1 failed, 0 warnings, 4 not assessed, 0 passed
 
 FAIL [high] BFE-006 Unsafe trusted-proxy configuration
   evidence: declared topology: single-proxy, declared hops 1; directExposure: no; forwardedHeaderHandling: append
@@ -46,7 +46,7 @@ The exit code is `1`, because a `high` finding failed (check it with `echo $?` i
 What happened:
 
 - **BFE-006 failed.** The evidence file `security/bfe-006.json` says the app sets `trust proxy` to `true` behind one proxy that *appends* to `X-Forwarded-For`. With `true`, Express takes the left-most address, which the client controls, so any client can pick its own `req.ip`.
-- **BFE-001, BFE-003 and BFE-005 are not assessed.** They are enabled but have no evidence file. Not assessed is never a pass.
+- **BFE-001, BFE-002, BFE-003 and BFE-005 are not assessed.** They are enabled but have no evidence file. Not assessed is never a pass.
 
 The config, `bug-free-eureka.config.json`:
 
@@ -71,7 +71,7 @@ node ../../packages/cli/dist/bin.js audit --config bug-free-eureka.fixed.json
 ```
 
 ```text
-Summary: 0 failed, 0 warnings, 3 not assessed, 1 passed
+Summary: 0 failed, 0 warnings, 4 not assessed, 1 passed
 ```
 
 The exit code is `0`. To also fail on rules you have not given evidence for, add `--fail-on-unassessed` (the exit code becomes `1`).
@@ -85,7 +85,7 @@ node <repo>/packages/cli/dist/bin.js init
 node <repo>/packages/cli/dist/bin.js audit
 ```
 
-`init` writes `bug-free-eureka.config.json` with all five rules enabled. It then suggests `npx bug-free-eureka audit`; until the CLI is on npm, run the `node <repo>/...` command above instead. The first audit reports five rules as not assessed. Then write an evidence file for each rule you want checked. Each rule page describes its input in section 2.1:
+`init` writes `bug-free-eureka.config.json` with every built-in rule enabled. It then suggests `npx bug-free-eureka audit`; until the CLI is on npm, run the `node <repo>/...` command above instead. The first audit reports every rule as not assessed. Then write an evidence file for each rule you want checked. Each rule page describes its input in section 2.1:
 
 - [BFE-001 Security headers](/rules/BFE-001)
 - [BFE-003 Request-size limit](/rules/BFE-003)

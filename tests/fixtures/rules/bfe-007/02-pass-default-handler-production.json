@@ -1,0 +1,13 @@
+{
+  "name": "pass-default-handler-production",
+  "description": "default handler with NODE_ENV=production",
+  "overrides": {
+    "app": {
+      "defaultErrorHandler": "active"
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "high"
+  }
+}
