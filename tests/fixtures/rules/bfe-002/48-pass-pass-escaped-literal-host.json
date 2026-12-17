@@ -1,0 +1,25 @@
+{
+  "name": "pass-escaped-literal-host",
+  "description": "P1",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^https://app\\.example\\.com$"]
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

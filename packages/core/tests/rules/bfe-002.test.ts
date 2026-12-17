@@ -8,6 +8,7 @@ import {
   runRules,
   type CorsInput,
 } from "../../src/index.js";
+import { classifyOriginPattern } from "../../src/rules/bfe-002-cors.js";
 
 const NOW = "2026-01-02T03:04:05.000Z";
 const FIXTURE_DIR = new URL("../../../../tests/fixtures/rules/bfe-002/", import.meta.url);
@@ -47,7 +48,7 @@ const CANARIES = /CANARY|evil\.test|<script\b|etc\/passwd/i;
 
 describe("BFE-002 spec fixtures", () => {
   it("loads every fixture", () => {
-    expect(fixtures).toHaveLength(37);
+    expect(fixtures).toHaveLength(51);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -321,5 +322,95 @@ describe("BFE-002 registry", () => {
       bfe002.evaluate({ input: { app: { expressAppFound: "CANARY999" } }, now: NOW }).status,
     ).toBe("not_assessed");
     expect(bfe002.references.every((u) => u.startsWith("https://"))).toBe(true);
+  });
+});
+
+describe("BFE-002 origin-pattern grammar", () => {
+  const safe = [
+    String.raw`^https://app\.example\.com$`,
+    String.raw`^https://([a-z0-9-]+\.)?example\.com$`,
+    String.raw`^https?://(?:[a-z0-9-]+\.)+example\.com(?::\d+)?$`,
+    String.raw`^https://[a-z0-9-]+\.example\.com(?::[0-9]+)?$`,
+    String.raw`^http://localhost:3000$`,
+    String.raw`^http://localhost$`,
+    String.raw`^https://my\-app\.example\.com$`,
+    String.raw`^https://app[0-9]+\.example\.com$`,
+    String.raw`^https://[a-c0-3-]+\.example\.com$`,
+  ];
+  const weak = [
+    "example.com",
+    String.raw`^https://example\.com`,
+    String.raw`^https://example\.com\$`,
+    String.raw`^https://example\.com\\$`.replace("\\\\$", "\\$"),
+    "^$",
+    String.raw`^https://.*$`,
+    String.raw`^https?://.+$`,
+    String.raw`^https://.*example\.com$`,
+    String.raw`^https://a\.com|b\.com$`,
+    String.raw`^https://app.example.com$`,
+    String.raw`^https://[^/]+$`,
+    String.raw`^\S+$`,
+    String.raw`^[\s\S]*$`,
+    String.raw`^(?:.*)$`,
+    String.raw`^https://[a-z0-9-]+\.com$`,
+    String.raw`^https://[a-z0-9-]*example\.com$`,
+    String.raw`^[\w`,
+    String.raw`^https://example\.[a-z]+$`,
+    String.raw`^https://[a-z0-9-]+example\.com$`,
+    String.raw`^https://[a-z0-9-]+$`,
+    String.raw`^https://([a-z]+)\.example\.com$`,
+    String.raw`^https://[a-z]`,
+  ];
+  const unevaluable = [
+    String.raw`^https://(a|b)\.example\.com$`,
+    String.raw`^example\.com$`,
+    String.raw`^https://Example\.com$`,
+    String.raw`^https://example\.com/path$`,
+    String.raw`^https://example\.com{2}$`,
+    String.raw`^https://[0-z]+\.example\.com$`,
+    String.raw`^https://[z-a]+\.example\.com$`,
+    String.raw`^https://[a-z-9]+\.example\.com$`,
+    String.raw`^https://([a-z]+\.example\.com$`,
+    String.raw`^https://(([a-z]+\.)?)\.example\.com$`,
+    String.raw`^https://\.example\.com$`,
+    String.raw`^https://a\.\.example\.com$`,
+    String.raw`^https://example\.com:abc$`,
+    String.raw`^https://example\.com:123456$`,
+    String.raw`^https://[a-z\\]+\.example\.com$`,
+    String.raw`^https://example\.com\n$`,
+    String.raw`^httpx://example\.com$`,
+    String.raw`^https:example\.com$`,
+    String.raw`^https://[]\.example\.com$`,
+  ];
+
+  it.each(safe)("accepts %s", (p) => expect(classifyOriginPattern(p)).toBe("safe"));
+  it.each(weak)("flags %s as weak", (p) => expect(classifyOriginPattern(p)).toBe("weak"));
+  it.each(unevaluable)("cannot evaluate %s", (p) =>
+    expect(classifyOriginPattern(p)).toBe("unevaluable"),
+  );
+
+  it("bounds the pattern length and never runs a RegExp", () => {
+    const long = "^https://" + "a".repeat(300) + String.raw`\.com$`;
+    expect(classifyOriginPattern(long)).toBe("unevaluable");
+    // A catastrophic-backtracking shape is only read as text, so this returns at once.
+    const evil = "^(a+)+$" + "a".repeat(150) + "!";
+    const t = Date.now();
+    classifyOriginPattern(evil);
+    expect(Date.now() - t).toBeLessThan(100);
+  });
+
+  it("compares entries case-sensitively like the cors package", () => {
+    const run = (entries: string[]) =>
+      evaluateCors(
+        build({
+          cors: {
+            state: "set",
+            configs: [cfg({ kind: "allowlist", entries, patterns: [] }, "yes", "yes")],
+          },
+        }),
+      );
+    expect(run(["NULL"]).status).toBe("not_assessed");
+    expect(run(["HTTPS://a.example.com"]).status).toBe("not_assessed");
+    expect(run([" null "]).status).toBe("fail");
   });
 });

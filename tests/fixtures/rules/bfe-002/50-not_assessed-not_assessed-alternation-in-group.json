@@ -1,0 +1,25 @@
+{
+  "name": "not_assessed-alternation-in-group",
+  "description": "U3",
+  "overrides": {
+    "cors": {
+      "state": "set",
+      "configs": [
+        {
+          "scope": "global",
+          "sensitive": "yes",
+          "origin": {
+            "kind": "allowlist",
+            "entries": [],
+            "patterns": ["^https://(a|b)\\.example\\.com$"]
+          },
+          "credentials": "yes"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

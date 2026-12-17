@@ -53,15 +53,219 @@ function isLiteralOrigin(entry: string): boolean {
   return true;
 }
 
-const MATCH_ALL = new Set(["", ".*", ".+", "(.*)", "(.+)"]);
+/**
+ * Origin-pattern check (spec 2.2). A pattern is judged by an ALLOWLIST grammar,
+ * read with plain string scanning. The pattern text is never compiled or run as
+ * a RegExp, so a hostile pattern cannot cost time (no ReDoS) or run code.
+ *
+ * Accepted ("safe") shape, in this order and nothing else:
+ *
+ *   ^  scheme  ://  host  [port]  $
+ *
+ *   scheme  http | https | https?            (literal letters only)
+ *   host    one or more of
+ *             - literal characters a-z 0-9 -        e.g.  example
+ *             - an escaped dot                       e.g.  \.
+ *             - a class of those characters + quantifier, ONE label wide,
+ *               and it must be followed by an escaped dot   e.g.  [a-z0-9-]+\.
+ *             - an optional subdomain group made only of the above and ending
+ *               in an escaped dot                    e.g.  (?:[a-z0-9-]+\.)?
+ *           The host must end in a fixed run such as example\.com, so a pattern
+ *           can never match "any host" or "any .com host".
+ *   port    :3000   or   (?::\d+)?   or   (?::[0-9]+)?
+ *
+ * Three outcomes:
+ *   weak         clearly broad or unanchored: a missing ^ or $, an unescaped dot
+ *                (matches any character), a top-level "|" (breaks the anchors),
+ *                a negated class [^...], or \s \S \W \D. These can match
+ *                attacker hosts.
+ *   unevaluable  anything else we cannot prove safe (alternation inside a group,
+ *                braces, upper case, a path, no scheme). Unknown is not a pass.
+ *   safe         matches the grammar above.
+ *
+ * Limit: the public-suffix list is not consulted, so example\.co\.uk style
+ * hosts are taken as written.
+ */
+type PatternVerdict = "safe" | "weak" | "unevaluable";
 
-/** A pattern is weak when it matches everything or is not anchored at both ends. */
-function isWeakPattern(source: string): boolean {
+/** Defense in depth: the input schema already caps patterns at 200 characters. */
+const MAX_PATTERN_LENGTH = 200;
+const LABEL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789-";
+const BROAD_ESCAPES = "sSWD";
+const QUANTIFIERS = "+*?";
+
+function isDigits(s: string, max: number): boolean {
+  if (s.length === 0 || s.length > max) return false;
+  for (const ch of s) if (ch < "0" || ch > "9") return false;
+  return true;
+}
+
+/** True when the final "$" is a real anchor (an even number of backslashes before it). */
+function endsWithAnchor(p: string): boolean {
+  if (!p.endsWith("$")) return false;
+  let slashes = 0;
+  for (let i = p.length - 2; i >= 0 && p.charAt(i) === "\\"; i--) slashes++;
+  return slashes % 2 === 0;
+}
+
+/** Syntax that clearly matches more than one host. Outside classes, "." is "any character". */
+function hasBroadSyntax(body: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charAt(i);
+    if (c === "\\") {
+      if (BROAD_ESCAPES.includes(body.charAt(i + 1))) return true;
+      i++;
+    } else if (c === "[") {
+      let j = i + 1;
+      while (j < body.length && body.charAt(j) !== "]") j += body.charAt(j) === "\\" ? 2 : 1;
+      const content = body.slice(i + 1, j);
+      if (content.startsWith("^")) return true;
+      for (let k = 0; k < content.length; k++) {
+        if (content.charAt(k) !== "\\") continue;
+        if (BROAD_ESCAPES.includes(content.charAt(k + 1))) return true;
+        k++;
+      }
+      i = j;
+    } else if (c === "(") depth++;
+    else if (c === ")") depth = Math.max(0, depth - 1);
+    else if (c === ".") return true;
+    else if (c === "|" && depth === 0) return true;
+  }
+  return false;
+}
+
+/** A class body of a-z, 0-9 and "-" only (ranges a-z or 0-9; "-" first or last). */
+function isSafeClass(content: string): boolean {
+  if (content.length === 0) return false;
+  for (let i = 0; i < content.length; i++) {
+    const c = content.charAt(i);
+    if (c === "-") {
+      if (i !== 0 && i !== content.length - 1) return false;
+    } else if (!LABEL_CHARS.includes(c)) return false;
+    else if (content.charAt(i + 1) === "-" && i + 2 < content.length) {
+      const end = content.charAt(i + 2);
+      const sameKind =
+        (c >= "a" && c <= "z" && end >= "a" && end <= "z") ||
+        (c >= "0" && c <= "9" && end >= "0" && end <= "9");
+      if (!sameKind || end < c) return false;
+      i += 2;
+    }
+  }
+  return true;
+}
+
+type Tok = { k: "lit" } | { k: "dot" } | { k: "cls" } | { k: "grp"; inner: Tok[] };
+
+/** Splits a host into tokens; undefined means "not in the grammar". Groups do not nest. */
+function scanHost(s: string, allowGroup: boolean): Tok[] | undefined {
+  const toks: Tok[] = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s.charAt(i);
+    if (c === "\\" && s.charAt(i + 1) === ".") {
+      toks.push({ k: "dot" });
+      i += 2;
+    } else if (c === "\\" && s.charAt(i + 1) === "-") {
+      toks.push({ k: "lit" });
+      i += 2;
+    } else if (c !== "\\" && LABEL_CHARS.includes(c)) {
+      toks.push({ k: "lit" });
+      i++;
+    } else if (c === "[") {
+      const j = s.indexOf("]", i + 1);
+      if (j < 0 || !isSafeClass(s.slice(i + 1, j))) return undefined;
+      i = j + 1;
+      if (QUANTIFIERS.includes(s.charAt(i)) && i < s.length) i++;
+      toks.push({ k: "cls" });
+    } else if (c === "(" && allowGroup) {
+      const open = s.startsWith("(?:", i) ? 3 : 1;
+      const j = s.indexOf(")", i);
+      if (j < 0) return undefined;
+      const inner = scanHost(s.slice(i + open, j), false);
+      if (inner === undefined) return undefined;
+      i = j + 1;
+      if (QUANTIFIERS.includes(s.charAt(i)) && i < s.length) i++;
+      toks.push({ k: "grp", inner });
+    } else return undefined;
+  }
+  return toks;
+}
+
+/**
+ * A wildcard class or group that is not closed by an escaped dot can glue onto the
+ * next label (`[a-z]*example\\.com` matches evilexample.com), so it is broad.
+ */
+function hasGluedWildcard(toks: readonly Tok[]): boolean {
+  return toks.some((t, i) => {
+    if (t.k === "cls") return toks[i + 1]?.k !== "dot";
+    if (t.k === "grp") return t.inner[t.inner.length - 1]?.k !== "dot" || hasGluedWildcard(t.inner);
+    return false;
+  });
+}
+
+/** Label shape: not empty, no leading dot, no empty label, ends in a literal. */
+function validSequence(toks: readonly Tok[]): boolean {
+  if (toks.length === 0 || toks[0]?.k === "dot") return false;
+  const noEmptyLabel = toks.every((t, i) => {
+    if (t.k === "dot") return toks[i + 1]?.k !== "dot";
+    return t.k !== "grp" || (t.inner[0]?.k !== "dot" && validSequence2(t.inner));
+  });
+  return noEmptyLabel && toks[toks.length - 1]?.k === "lit";
+}
+
+/** Same as above for the inside of a group, which ends in a dot instead. */
+function validSequence2(toks: readonly Tok[]): boolean {
+  return toks.every((t, i) => t.k !== "dot" || toks[i + 1]?.k !== "dot");
+}
+
+/** The host must end in a fixed literal run; with wildcards present it needs "label.label". */
+function hasFixedSuffix(toks: readonly Tok[]): boolean {
+  let start = toks.length;
+  while (start > 0 && (toks[start - 1]?.k === "lit" || toks[start - 1]?.k === "dot")) start--;
+  if (start === 0) return true; // fixed host such as app.example.com or localhost
+  // The dot that closes a wildcard label is a boundary, not part of the fixed suffix.
+  const run = toks.slice(toks[start]?.k === "dot" ? start + 1 : start);
+  const firstDot = run.findIndex((t) => t.k === "dot");
+  return firstDot > 0; // at least one literal before a dot: example\.com, not just \.com
+}
+
+/** Strips an allowed port form from the end; undefined when a ":" is left over. */
+function stripPort(rest: string): string | undefined {
+  for (const form of ["(?::\\d+)?", "(?::[0-9]+)?"]) {
+    if (rest.endsWith(form)) return rest.slice(0, -form.length);
+  }
+  const colon = rest.lastIndexOf(":");
+  if (colon >= 0) return isDigits(rest.slice(colon + 1), 5) ? rest.slice(0, colon) : undefined;
+  return rest;
+}
+
+function judgeShape(body: string): PatternVerdict {
+  let i = 4;
+  if (!body.startsWith("http")) return "unevaluable";
+  if (body.startsWith("s?", i)) i += 2;
+  else if (body.startsWith("s", i)) i += 1;
+  if (!body.startsWith("://", i)) return "unevaluable";
+  const host = stripPort(body.slice(i + 3));
+  if (host === undefined) return "unevaluable";
+  const toks = scanHost(host, true);
+  if (toks === undefined) return "unevaluable";
+  if (hasGluedWildcard(toks)) return "weak";
+  if (!validSequence(toks)) return "unevaluable";
+  return hasFixedSuffix(toks) ? "safe" : "weak";
+}
+
+/**
+ * Judges one origin pattern (a RegExp source string, never a RegExp object).
+ * Exported for tests only.
+ */
+export function classifyOriginPattern(source: string): PatternVerdict {
   const p = source.trim();
-  const start = p.startsWith("^");
-  const end = p.endsWith("$") && !p.endsWith("\\$");
-  if (!start || !end) return true;
-  return MATCH_ALL.has(p.slice(1, -1));
+  if (p.length > MAX_PATTERN_LENGTH) return "unevaluable";
+  if (!p.startsWith("^") || !endsWithAnchor(p)) return "weak";
+  const body = p.slice(1, -1);
+  if (body === "" || hasBroadSyntax(body)) return "weak";
+  return judgeShape(body);
 }
 
 function classify(config: CorsConfig): Classified {
@@ -74,11 +278,17 @@ function classify(config: CorsConfig): Classified {
     case "function":
       return { cls: origin.alwaysAllows ? "reflect" : "unevaluable", plainHttp: false };
     case "allowlist": {
-      const entries = origin.entries.map((e) => e.trim().toLowerCase());
+      // Trimmed but NOT lower-cased: the cors package compares origins exactly, so an
+      // entry such as "NULL" or "HTTPS://x" never matches a real request. Treating it as
+      // a normal entry would be dishonest; it is reported as not evaluable instead.
+      const entries = origin.entries.map((e) => e.trim());
+      const verdicts = origin.patterns.map(classifyOriginPattern);
       if (entries.includes("*")) return { cls: "any", plainHttp: false };
       if (entries.includes("null")) return { cls: "null", plainHttp: false };
-      if (origin.patterns.some(isWeakPattern)) return { cls: "weak-pattern", plainHttp: false };
-      if (!entries.every(isLiteralOrigin)) return { cls: "unevaluable", plainHttp: false };
+      if (verdicts.includes("weak")) return { cls: "weak-pattern", plainHttp: false };
+      if (verdicts.includes("unevaluable") || !entries.every(isLiteralOrigin)) {
+        return { cls: "unevaluable", plainHttp: false };
+      }
       return { cls: "specific", plainHttp: entries.some((e) => e.startsWith("http://")) };
     }
   }
@@ -392,7 +602,7 @@ export function evaluateCors(raw: unknown): RuleResult {
 
 export const bfe002: Rule<unknown> = {
   id: "BFE-002",
-  version: "1.0.0",
+  version: "1.1.0",
   title: "Unsafe CORS on sensitive endpoints",
   description:
     "Checks declared CORS configuration for credentialed wildcard or reflected origins, the null origin, unanchored origin patterns and broad origins on endpoints declared sensitive. A pass means the declarations matched safe forms in the supplied evidence, not that the application is secure.",

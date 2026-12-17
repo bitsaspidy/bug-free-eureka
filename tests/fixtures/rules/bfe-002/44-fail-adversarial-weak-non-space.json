@@ -1,6 +1,6 @@
 {
-  "name": "adversarial-case-and-space-null",
-  "description": "F3",
+  "name": "adversarial-weak-non-space",
+  "description": "F4",
   "overrides": {
     "cors": {
       "state": "set",
@@ -10,8 +10,8 @@
           "sensitive": "yes",
           "origin": {
             "kind": "allowlist",
-            "entries": ["  NULL "],
-            "patterns": []
+            "entries": [],
+            "patterns": ["^\\S+$"]
           },
           "credentials": "yes"
         }
