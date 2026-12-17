@@ -1,5 +1,15 @@
 # @bug-free-eureka/express
 
+## 0.1.0-beta.2
+
+### Patch Changes
+
+- Updated dependencies [f9e216e]
+- Updated dependencies [f1c8267]
+- Updated dependencies [4a299bd]
+- Updated dependencies [f7f3844]
+  - @bug-free-eureka/core@0.1.0-beta.2
+
 ## 0.1.0-beta.1
 
 ### Patch Changes
