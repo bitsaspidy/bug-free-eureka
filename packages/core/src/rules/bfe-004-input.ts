@@ -21,6 +21,9 @@ export const countValueSchema = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("non-literal") }),
 ]);
 
+/** Express `trust proxy` summary (see deployment.trustProxy). */
+const trustProxySchema = z.enum(["none", "exact-hops", "all", "unknown"]);
+
 const keySchema = z.enum([
   "ip",
   "account",
@@ -66,34 +69,55 @@ export const rateLimitOptionsSchema = z
   });
 
 /** Zod schema for the BFE-004 input contract (docs/rules/BFE-004.md section 2.1). */
-export const loginRateLimitInputSchema = z.strictObject({
-  app: z.strictObject({
-    expressAppFound: z.boolean(),
-    expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
-  }),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-    unresolvedMiddleware: z.boolean(),
-  }),
-  authRoutes: z.array(authRouteSchema).max(MAX_ROUTES),
-  limiters: z.array(limiterSchema).max(MAX_LIMITERS),
-  deployment: z.strictObject({
-    instances: z.enum(["single", "multiple", "unknown"]),
-    gateway: z.strictObject({
-      present: tri,
-      rateLimitConfig: z.enum(["supplied", "not_supplied"]),
-      appReachableDirectly: tri,
-      declaredPolicy: z
-        .strictObject({
-          covers: z.enum(["all", "auth-routes", "partial"]),
-          ...policyShape,
-        })
-        .exactOptional(),
+export const loginRateLimitInputSchema = z
+  .strictObject({
+    app: z.strictObject({
+      expressAppFound: z.boolean(),
+      expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
     }),
-  }),
-  options: rateLimitOptionsSchema.exactOptional(),
-});
+    coverage: z.strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+      unresolvedMiddleware: z.boolean(),
+    }),
+    authRoutes: z.array(authRouteSchema).max(MAX_ROUTES),
+    limiters: z.array(limiterSchema).max(MAX_LIMITERS),
+    deployment: z.strictObject({
+      instances: z.enum(["single", "multiple", "unknown"]),
+      /**
+       * Express `trust proxy` as collected (same vocabulary as BFE-006): "none" = not set or
+       * false, "exact-hops" = a hop count or an exact address list, "all" = true or a trust-all
+       * list (req.ip then follows a client-controlled X-Forwarded-For), "unknown" = not literal.
+       * Omitted = not collected.
+       */
+      trustProxy: trustProxySchema.exactOptional(),
+      gateway: z.strictObject({
+        present: tri,
+        rateLimitConfig: z.enum(["supplied", "not_supplied"]),
+        appReachableDirectly: tri,
+        declaredPolicy: z
+          .strictObject({
+            covers: z.enum(["all", "auth-routes", "partial"]),
+            ...policyShape,
+          })
+          .exactOptional(),
+      }),
+    }),
+    options: rateLimitOptionsSchema.exactOptional(),
+  })
+  // Duplicate ids would make the result depend on array order (a Map keeps the last one).
+  // Reject them; issue paths only, ids are never echoed.
+  .superRefine((input, ctx) => {
+    for (const key of ["limiters", "authRoutes"] as const) {
+      const seen = new Set<string>();
+      input[key].forEach((item, index) => {
+        if (seen.has(item.id)) {
+          ctx.addIssue({ code: "custom", message: "duplicate id", path: [key, index, "id"] });
+        }
+        seen.add(item.id);
+      });
+    }
+  });
 
 export type LoginRateLimitInput = z.infer<typeof loginRateLimitInputSchema>;
 export type LoginRateLimitOptions = z.infer<typeof rateLimitOptionsSchema>;

@@ -68,7 +68,7 @@ const gwDep = (g: Record<string, unknown>, instances = "single") => ({
 
 describe("BFE-004 spec fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(31);
+    expect(fixtures).toHaveLength(36);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -279,5 +279,94 @@ describe("BFE-004 rule metadata and engine integration", () => {
     const r = bfe004.evaluate({ input: { app: { expressAppFound: "CANARY999" } }, now: NOW });
     expect(r.status).toBe("not_assessed");
     expect(JSON.stringify(r)).not.toContain("CANARY999");
+  });
+});
+
+describe("BFE-004 review findings", () => {
+  const rt = (id: string, limiterIds: string[]) => route({ id, limiterIds });
+
+  it("rejects duplicate limiter ids and duplicate route ids without echoing them", () => {
+    for (const o of [
+      { authRoutes: [route()], limiters: [lim(), lim({ key: "spoofable-header" })] },
+      { authRoutes: [route(), route()], limiters: [lim()] },
+    ]) {
+      const r = run(o);
+      expect(r.status).toBe("not_assessed");
+      expect(text(r)).toContain("input invalid:");
+      expect(text(r)).not.toContain("l1");
+    }
+  });
+
+  it("gives deep-equal results for every ordering of limiters and routes", () => {
+    const limiters = [
+      lim({ id: "a" }),
+      lim({ id: "b", key: "spoofable-header" }),
+      lim({ id: "c", max: L(9999) }),
+    ];
+    const routes = [rt("r1", ["a", "b"]), rt("r2", ["b", "c"]), rt("r3", ["c"])];
+    const perms = <T>(a: T[]): T[][] =>
+      a.length <= 1
+        ? [a]
+        : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p]));
+    const results = perms(limiters).flatMap((ls) =>
+      perms(routes).map((rs) => JSON.stringify(run({ authRoutes: rs, limiters: ls }))),
+    );
+    expect(new Set(results).size).toBe(1);
+  });
+
+  it.each([
+    ["unknown store, instances unknown", lim({ store: "unknown" }), "unknown"],
+    [
+      "shared, unknown fail mode, multiple",
+      lim({ store: "shared", storeFailMode: "unknown" }),
+      "multiple",
+    ],
+  ])("is not_assessed for %s", (_n, l, instances) => {
+    const r = run({
+      authRoutes: [route()],
+      limiters: [l],
+      deployment: {
+        instances,
+        gateway: {
+          present: "no",
+          rateLimitConfig: "not_supplied",
+          appReachableDirectly: "unknown",
+        },
+      },
+    });
+    expect(r.status).toBe("not_assessed");
+    expect(r.confidence).toBe("low");
+  });
+
+  const trustDep = (trustProxy: string | undefined, present: string) => ({
+    instances: "single",
+    ...(trustProxy === undefined ? {} : { trustProxy }),
+    gateway: { present, rateLimitConfig: "not_supplied", appReachableDirectly: "unknown" },
+  });
+  it.each([
+    ["all", "no", "ip", "fail"],
+    ["all", "no", "ip-and-account", "fail"],
+    ["all", "no", "account", "pass"],
+    ["unknown", "yes", "ip", "not_assessed"],
+    [undefined, "unknown", "ip", "not_assessed"],
+    [undefined, "no", "ip", "pass"],
+    ["none", "yes", "ip", "pass"],
+    ["exact-hops", "yes", "ip", "pass"],
+  ])("trustProxy=%s gateway=%s key=%s gives %s", (tp, gw, key, status) => {
+    const r = run({
+      authRoutes: [route()],
+      limiters: [lim({ key })],
+      deployment: trustDep(tp, gw),
+    });
+    expect(r.status).toBe(status);
+  });
+
+  it("keys a bfe-express default on req.ip for trust proxy purposes", () => {
+    const r = run({
+      authRoutes: [route()],
+      limiters: [lim({ key: "default" })],
+      deployment: trustDep("all", "no"),
+    });
+    expect(r.status).toBe("fail");
   });
 });

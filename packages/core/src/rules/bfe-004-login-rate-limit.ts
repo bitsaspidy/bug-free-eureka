@@ -71,11 +71,21 @@ function resolve(
   return "na"; // non-literal, or a library default that is not pinned by this rule
 }
 
-function judgePolicy(
-  p: Policy,
-  instances: LoginRateLimitInput["deployment"]["instances"],
-  opts: LoginRateLimitOptions,
-): Outcome {
+type Deployment = LoginRateLimitInput["deployment"];
+
+/** True when the limiter counts per req.ip, so Express `trust proxy` decides who the client is. */
+function usesReqIp(p: Policy): boolean {
+  if (p.source === "gateway") return false; // a gateway keys on its own view of the client
+  return (
+    p.key === "ip" ||
+    p.key === "ip-and-account" ||
+    (p.key === "default" && p.source === "bfe-express")
+  );
+}
+
+function judgePolicy(p: Policy, dep: Deployment, opts: LoginRateLimitOptions): Outcome {
+  const { instances } = dep;
+  const trust = dep.trustProxy ?? "unknown";
   const max = resolve(p.max, p.source, BFE_DEFAULT_MAX);
   // L1-L3: definite failures first; a non-literal elsewhere cannot rescue them.
   if (max === "unbounded") return out("fail", "limit is unbounded");
@@ -89,6 +99,12 @@ function judgePolicy(
     return out(
       "fail",
       "in-memory counters with multiple instances declared; each instance counts separately",
+    );
+  }
+  if (usesReqIp(p) && trust === "all") {
+    return out(
+      "fail",
+      "limiter is keyed on req.ip while trust proxy trusts every hop, so the client controls the key through X-Forwarded-For",
     );
   }
   // L4: anything not verifiable.
@@ -106,10 +122,24 @@ function judgePolicy(
       "low",
     );
   }
-  if (p.store === "unknown" && instances === "multiple") {
+  if (usesReqIp(p) && trust === "unknown" && dep.gateway.present !== "no") {
     return out(
       "not_assessed",
-      "store is not identified and multiple instances are declared",
+      "limiter is keyed on req.ip, a proxy or gateway may be present and trust proxy is not known; the key may be client-controlled",
+      "low",
+    );
+  }
+  if (p.store === "unknown" && instances !== "single") {
+    return out(
+      "not_assessed",
+      "store is not identified and the instance count is not single",
+      "low",
+    );
+  }
+  if (p.store === "shared" && p.storeFailMode === "unknown" && instances === "multiple") {
+    return out(
+      "not_assessed",
+      "shared store with multiple instances and an unknown store-failure mode",
       "low",
     );
   }
@@ -166,14 +196,15 @@ function judgeRoute(
       "low",
     );
   }
-  const { instances, gateway } = input.deployment;
+  const dep = input.deployment;
+  const { gateway } = dep;
   const candidates: Outcome[] = [];
   for (const id of r.limiterIds) {
     const l = byId.get(id);
     candidates.push(
       l === undefined
         ? out("not_assessed", "a referenced limiter was not resolved", "low")
-        : judgePolicy(l, instances, opts),
+        : judgePolicy(l, dep, opts),
     );
   }
   if (gateway.present === "yes") {
@@ -187,7 +218,7 @@ function judgeRoute(
         ),
       );
     } else if (gp !== undefined) {
-      candidates.push(judgeGateway(gp, gateway.appReachableDirectly, instances, opts));
+      candidates.push(judgeGateway(gp, gateway.appReachableDirectly, dep, opts));
     }
   }
   const conf = r.detection === "declared" ? "medium" : "low";
@@ -208,7 +239,7 @@ function judgeRoute(
 function judgeGateway(
   gp: NonNullable<LoginRateLimitInput["deployment"]["gateway"]["declaredPolicy"]>,
   reachable: "yes" | "no" | "unknown",
-  instances: LoginRateLimitInput["deployment"]["instances"],
+  dep: Deployment,
   opts: LoginRateLimitOptions,
 ): Outcome {
   if (gp.covers === "partial") {
@@ -228,7 +259,7 @@ function judgeGateway(
       storeFailMode: "unknown",
       skipPresent: false,
     },
-    instances,
+    dep,
     opts,
   );
   if (o.status === "pass" && reachable !== "no") {
@@ -350,7 +381,7 @@ export function evaluateLoginRateLimit(raw: unknown): RuleResult {
   const { deployment, app } = input;
   evidence.push({
     source: "input",
-    detail: `context: express.major=${app.expressMajor}, routes=${states.length}, limiters=${input.limiters.length}, instances=${deployment.instances}, gateway.present=${deployment.gateway.present}, gateway.rateLimitConfig=${deployment.gateway.rateLimitConfig}, limits.hit=${input.coverage.limitsHit.length}`,
+    detail: `context: express.major=${app.expressMajor}, routes=${states.length}, limiters=${input.limiters.length}, instances=${deployment.instances}, trustProxy=${deployment.trustProxy ?? "unset"}, gateway.present=${deployment.gateway.present}, gateway.rateLimitConfig=${deployment.gateway.rateLimitConfig}, limits.hit=${input.coverage.limitsHit.length}`,
   });
   if (gap && (fails.length > 0 || warnings.length > 0)) {
     evidence.push({
@@ -401,7 +432,7 @@ export function evaluateLoginRateLimit(raw: unknown): RuleResult {
 
 export const bfe004: Rule<unknown> = {
   id: "BFE-004",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Missing declared login rate-limit policy",
   description:
     "Checks that authentication-like routes (login, token, password reset, OTP verification) have a declared, effective rate-limit policy in the supplied evidence. A pass does not mean the application is secure or resistant to credential stuffing or brute force.",
