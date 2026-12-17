@@ -64,7 +64,7 @@ const detailText = (r: ReturnType<typeof run>) => r.evidence.map((e) => e.detail
 
 describe("BFE-007 fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(24);
+    expect(fixtures).toHaveLength(28);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -216,7 +216,7 @@ describe("BFE-007 decision branches", () => {
   });
 
   it("remediation differs for pass and non-pass without secrets", () => {
-    expect(run({}).remediation).toContain("No change needed");
+    expect(run({ declarations: [decl()] }).remediation).toContain("No change needed");
     expect(
       run({ app: { defaultErrorHandler: "active" }, environment: { nodeEnv: "other" } })
         .remediation,
@@ -224,11 +224,38 @@ describe("BFE-007 decision branches", () => {
   });
 });
 
+describe("BFE-007 review fixes", () => {
+  it("replaced without a global custom handler is not_assessed", () => {
+    expect(run({ declarations: [] }).status).toBe("not_assessed");
+    expect(run({ declarations: [decl({ scope: "route" })] }).status).toBe("not_assessed");
+    expect(run({ declarations: [decl()] }).status).toBe("pass");
+  });
+
+  it("sent-outside-production follows the environment", () => {
+    const go = (nodeEnv: string, production = "declared") =>
+      run({
+        environment: { production, nodeEnv },
+        declarations: [decl({ response: resp({ stack: "sent-outside-production" }) })],
+      });
+    expect(go("production").status).toBe("pass");
+    expect(go("other").status).toBe("fail");
+    expect(go("unset").confidence).toBe("medium");
+    expect(go("non-literal").status).toBe("not_assessed");
+    expect(go("production", "not_declared").status).toBe("not_assessed");
+  });
+
+  it("rejects complete:true with limitsHit", () => {
+    const r = run({ coverage: { complete: true, limitsHit: ["x"] } });
+    expect(r.status).toBe("not_assessed");
+    expect(detailText(r)).toContain("input invalid");
+  });
+});
+
 describe("BFE-007 rule definition", () => {
   it("is registered in sorted order with the spec metadata", () => {
     expect(builtinRules.map((r) => r.id)).toEqual([...builtinRules.map((r) => r.id)].sort());
     expect(builtinRules).toContain(bfe007);
-    expect(bfe007).toMatchObject({ id: "BFE-007", version: "1.0.0", defaultSeverity: "medium" });
+    expect(bfe007).toMatchObject({ id: "BFE-007", version: "2.0.0", defaultSeverity: "medium" });
     expect(bfe007.references.length).toBeGreaterThan(0);
   });
 

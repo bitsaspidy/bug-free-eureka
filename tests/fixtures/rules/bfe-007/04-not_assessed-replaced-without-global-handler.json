@@ -1,0 +1,9 @@
+{
+  "name": "not_assessed-replaced-without-global-handler",
+  "description": "defaultErrorHandler replaced claimed, but no global custom handler declared",
+  "overrides": {},
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

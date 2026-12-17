@@ -46,10 +46,47 @@ function safeLocation(location: string): string {
 
 // ---------------------------------------------------------------- per-declaration (spec 3.1)
 
-function judgeCustom(d: ErrorHandlerDeclaration): Judgement {
-  const r = d.response;
+type FieldValue = "sent" | "not_sent" | "non-literal";
+
+/**
+ * Resolves `sent-outside-production` against the declared environment: sent unless NODE_ENV is
+ * exactly "production"; unknown environments become `non-literal` (cannot be verified).
+ * Returns the field values plus the confidence cap of the resolution.
+ */
+function resolveEnvFields(
+  r: NonNullable<ErrorHandlerDeclaration["response"]>,
+  env: StackTracesInput["environment"],
+): { fields: Record<"stack" | "message" | "errorObject", FieldValue>; cap: Confidence } {
+  let value: FieldValue;
+  let cap: Confidence = "high";
+  if (env.production === "not_declared") value = "non-literal";
+  else if (env.nodeEnv === "production") value = "not_sent";
+  else if (env.nodeEnv === "other") value = "sent";
+  else if (env.nodeEnv === "unset") {
+    value = "sent";
+    cap = "medium";
+  } else value = "non-literal";
+  const fix = (v: typeof r.stack): FieldValue => (v === "sent-outside-production" ? value : v);
+  const fields = { stack: fix(r.stack), message: fix(r.message), errorObject: fix(r.errorObject) };
+  const used = [r.stack, r.message, r.errorObject].includes("sent-outside-production");
+  return { fields, cap: used ? cap : "high" };
+}
+
+function judgeCustom(d: ErrorHandlerDeclaration, env: StackTracesInput["environment"]): Judgement {
+  const resp = d.response;
   /* c8 ignore next -- the schema guarantees `response` for custom handlers */
-  if (r === undefined) return judge("not_assessed", "low", "handler response details missing");
+  if (resp === undefined) return judge("not_assessed", "low", "handler response details missing");
+  const { fields, cap } = resolveEnvFields(resp, env);
+  const j = judgeFields({ ...fields, errorClass: resp.errorClass });
+  return { ...j, confidence: minConf([j.confidence, cap]) };
+}
+
+function judgeFields(r: {
+  stack: FieldValue;
+  message: FieldValue;
+  errorObject: FieldValue;
+  errorClass: "unexpected" | "client-errors-only" | "unknown";
+}): Judgement {
   const leaks: string[] = [];
   let confidence: Confidence = "high";
   if (r.stack === "sent") leaks.push("err.stack");
@@ -83,7 +120,10 @@ function judgeCustom(d: ErrorHandlerDeclaration): Judgement {
   );
 }
 
-function judgeDeclaration(d: ErrorHandlerDeclaration): Judgement {
+function judgeDeclaration(
+  d: ErrorHandlerDeclaration,
+  env: StackTracesInput["environment"],
+): Judgement {
   if (d.scope === "conditional" || d.scope === "unresolved") {
     return judge(
       "not_assessed",
@@ -94,7 +134,7 @@ function judgeDeclaration(d: ErrorHandlerDeclaration): Judgement {
   if (d.kind === "errorhandler-package") {
     return judge("fail", "high", "errorhandler package mounted without a condition");
   }
-  return judgeCustom(d);
+  return judgeCustom(d, env);
 }
 
 // ---------------------------------------------------------------- default handler (spec 3.2)
@@ -103,7 +143,20 @@ function judgeDefault(input: StackTracesInput): Item | undefined {
   const { defaultErrorHandler } = input.app;
   const label = "default Express error handler";
   const item = (j: Judgement): Item => ({ ...j, label, location: UNKNOWN_LOCATION });
-  if (defaultErrorHandler === "replaced") return undefined;
+  if (defaultErrorHandler === "replaced") {
+    // "replaced" is a claim that a global catch-all handler exists; without one declared, unknown is not pass.
+    const hasGlobal = input.declarations.some(
+      (d) => d.kind === "custom-handler" && d.scope === "global",
+    );
+    if (hasGlobal) return undefined;
+    return item(
+      judge(
+        "not_assessed",
+        "low",
+        "default handler reported as replaced but no global custom handler is declared",
+      ),
+    );
+  }
   if (defaultErrorHandler === "unknown") {
     return item(judge("not_assessed", "low", "cannot tell which handler answers unhandled errors"));
   }
@@ -207,7 +260,7 @@ export function evaluateStackTraces(raw: unknown): RuleResult {
   }
 
   const items: Item[] = input.declarations.map((d) => ({
-    ...judgeDeclaration(d),
+    ...judgeDeclaration(d, input.environment),
     label: d.kind,
     location: safeLocation(d.location),
   }));
@@ -258,19 +311,13 @@ export function evaluateStackTraces(raw: unknown): RuleResult {
       source: "input",
       detail: `${unresolved.length} items could not be assessed, or scan coverage is incomplete; not seen is not absent`,
     });
-  } else if (passes.length > 0) {
+  } else {
+    // Every path yields at least one item (a declaration or the default handler), so passes is non-empty.
     status = "pass";
     confidence = minConf(passes.map((s) => s.confidence));
     evidence.push({
       source: "input",
       detail: "no stack-sending error handling was observed in the supplied evidence",
-    });
-  } else {
-    status = "pass";
-    confidence = "low";
-    evidence.push({
-      source: "input",
-      detail: "no error handler declarations observed; a catch-all handler answers all errors",
     });
   }
 
@@ -284,7 +331,7 @@ export function evaluateStackTraces(raw: unknown): RuleResult {
 
 export const bfe007: Rule<unknown> = {
   id: "BFE-007",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Stack traces in production error handling",
   description:
     "Checks the supplied evidence for error handlers that send stacks, messages or error objects to clients, and for production environments where Express's default handler would expose stacks. A pass does not mean the application is secure.",

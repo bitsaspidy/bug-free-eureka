@@ -4,7 +4,11 @@ const MAX_DECLARATIONS = 200;
 const MAX_LIMITS = 200;
 const MAX_LOCATION = 500;
 
-const sent = z.enum(["sent", "not_sent", "non-literal"]);
+/**
+ * What a handler writes for one field. `sent-outside-production` means it is sent only when
+ * NODE_ENV is not exactly "production" (for example `if (process.env.NODE_ENV !== "production")`).
+ */
+const sent = z.enum(["sent", "not_sent", "non-literal", "sent-outside-production"]);
 
 /** One error-handling declaration found in the analyzed code. Enums only: no source text. */
 export const errorHandlerDeclarationSchema = z
@@ -39,15 +43,21 @@ export const stackTracesInputSchema = z.strictObject({
      */
     defaultErrorHandler: z.enum(["active", "replaced", "unknown"]),
   }),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-    unresolvedMiddleware: z.boolean(),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+      unresolvedMiddleware: z.boolean(),
+    })
+    // A scan that hit limits is by definition not complete.
+    .refine((c) => !(c.complete && c.limitsHit.length > 0), {
+      message: "complete cannot be true when limitsHit is not empty",
+      path: ["complete"],
+    }),
   environment: z.strictObject({
     /** Whether the input describes the production deployment at all. */
     production: z.enum(["declared", "not_declared"]),
-    /** NODE_ENV in that environment. `unset` requires a complete env listing. */
+    /** NODE_ENV in that environment. `production` is the exact, case-sensitive value "production"; "Production" or "prod" is `other`. `unset` requires a complete env listing. */
     nodeEnv: z.enum(["production", "other", "unset", "non-literal", "unknown"]),
   }),
   declarations: z.array(errorHandlerDeclarationSchema).max(MAX_DECLARATIONS),
