@@ -1,0 +1,27 @@
+{
+  "name": "pass-res-cookie-auto-is-secure",
+  "description": "res.cookie treats auto as true (S1), even with trust proxy off",
+  "overrides": {
+    "deployment": {
+      "trustProxy": "off"
+    },
+    "cookies": [
+      {
+        "kind": "res-cookie",
+        "purpose": "session",
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        },
+        "httpOnly": {
+          "state": "literal",
+          "value": true
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}
