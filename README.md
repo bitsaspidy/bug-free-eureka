@@ -12,7 +12,7 @@ Bug-Free Eureka is an open-source API security toolkit for Node.js and Express. 
 
 > **Status: public beta.** `0.1.0-beta.1` is the latest beta on npm (with provenance), and the APIs below may change before 1.0. Try it with the [beta testing guide](docs/beta.md). See [Roadmap](#roadmap) and the [work-order board](docs/WORK_ORDERS.md).
 
-**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations and deployment guide. The same pages are in [docs/](docs/).
+**Documentation:** [bitsaspidy.github.io/bug-free-eureka](https://bitsaspidy.github.io/bug-free-eureka/): quickstart, CLI and Express reference, rules, configuration, limitations, [compatibility](docs/compatibility.md), [threat model](docs/threat-model.md) and deployment guide. See also the [CHANGELOG](CHANGELOG.md). The same pages are in [docs/](docs/).
 
 Read the announcement: [Introducing Bug-Free Eureka](https://satsaiinfo.com/blog/introducing-bug-free-eureka-an-open-source-api-security-toolkit-for-nodejs-and-express)
 
@@ -130,7 +130,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
 | WO-012 | External beta (betas `0.1.0-beta.0` and `beta.1` published, testing guide, feedback form) | ✅ Done ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36), [#37](https://github.com/bitsaspidy/bug-free-eureka/pull/37)) |
-| WO-013 | Stable v1.0.0 | ⏳ To do |
+| WO-013 | Stable v1.0.0 (community files: NOTICE, CHANGELOG, compatibility, threat model) | 🔄 In progress |
 | WO-014 | Post-launch improvement | ⏳ To do |
 
 ## What it is not
