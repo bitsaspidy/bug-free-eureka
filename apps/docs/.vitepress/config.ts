@@ -43,6 +43,7 @@ export default defineConfig({
           { text: "Overview", link: "/rules/" },
           { text: "BFE-001 Security headers", link: "/rules/BFE-001" },
           { text: "BFE-003 Request-size limit", link: "/rules/BFE-003" },
+          { text: "BFE-004 Login rate limit", link: "/rules/BFE-004" },
           { text: "BFE-005 Sensitive logging", link: "/rules/BFE-005" },
           { text: "BFE-006 Trusted proxy", link: "/rules/BFE-006" },
           { text: "BFE-008 Session cookies", link: "/rules/BFE-008" },
