@@ -5,15 +5,20 @@ description: Implement a new Bug-Free Eureka security rule BFE-xxx in packages/c
 
 # Add a rule
 
-Prerequisite: `docs/rules/BFE-xxx.md` exists (rule-analyst spec). If not, stop and ask the lead.
+Prerequisite: `docs/rules/BFE-xxx.md` exists (rule-analyst spec), or is written first in the same branch, modelled on `docs/rules/BFE-003.md` (concern, input type, decision table, fixtures, verified references only).
 
 ## Files (one rule = these, nothing else)
 ```
+packages/core/src/rules/bfe-xxx-input.ts         Zod input schema + exported type
 packages/core/src/rules/bfe-xxx-<slug>.ts        rule implementation
-packages/core/src/rules/index.ts                 add to registry (sorted by id)
+packages/core/src/rules/index.ts                 exports + builtinRules (sorted by id)
 packages/core/tests/rules/bfe-xxx.test.ts        tests
-tests/fixtures/rules/bfe-xxx/{pass,fail,not-assessed,adversarial}*.json
-docs/rules/BFE-xxx.md                            update "Implementation" line
+tests/fixtures/rules/bfe-xxx/NN-<status>-<case>.json   numbered: pass, fail, warning, not_assessed, adversarial
+packages/cli/src/config.ts                       RULE_IDS + per-rule config schema
+packages/cli/src/run.ts                          help text listing the rules
+docs/rules/BFE-xxx.md                            "Status of this page" → Implemented + file list
+docs/rules/index.md, README.md Rules table       Planned → Implemented (owner rule: README in the same PR)
+.changeset/*.md                                  minor for core and cli (new detection)
 ```
 
 ## Implementation shape

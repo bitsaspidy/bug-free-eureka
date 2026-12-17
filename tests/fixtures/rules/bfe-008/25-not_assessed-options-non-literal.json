@@ -1,0 +1,27 @@
+{
+  "name": "not_assessed-options-non-literal",
+  "description": "D3",
+  "overrides": {
+    "cookies": [
+      {
+        "cookieOptions": "non-literal",
+        "secure": {
+          "state": "non-literal"
+        },
+        "httpOnly": {
+          "state": "non-literal"
+        },
+        "sameSite": {
+          "state": "non-literal"
+        },
+        "maxAge": {
+          "state": "non-literal"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

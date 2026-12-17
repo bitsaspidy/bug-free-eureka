@@ -1,0 +1,21 @@
+{
+  "name": "not_assessed-auto-trust-unknown",
+  "description": "S5",
+  "overrides": {
+    "deployment": {
+      "trustProxy": "unknown"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

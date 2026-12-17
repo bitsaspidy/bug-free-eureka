@@ -1,0 +1,21 @@
+{
+  "name": "fail-auto-trust-off-behind-tls-proxy",
+  "description": "S6",
+  "overrides": {
+    "deployment": {
+      "trustProxy": "off"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}
