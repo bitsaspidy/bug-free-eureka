@@ -1,4 +1,4 @@
-export const version = "0.1.0-beta.2";
+export const version = "0.1.0-beta.3";
 export * from "./types.js";
 export * from "./stores.js";
 export * from "./rate-limit.js";
