@@ -28,6 +28,10 @@ const BASE_COOKIE = {
   httpOnly: { state: "default" },
   sameSite: { state: "literal", value: "lax" },
   maxAge: { state: "literal", ms: 3_600_000 },
+  expires: { state: "default" },
+  domain: { state: "default" },
+  path: { state: "default" },
+  proxy: { state: "default" },
   name: { state: "custom" },
   secret: { state: "environment" },
 };
@@ -68,7 +72,7 @@ const CANARIES = /CANARY\d|hunter2|<script\b|etc\/passwd/i;
 
 describe("BFE-008 spec fixtures", () => {
   it("loads every fixture", () => {
-    expect(fixtures).toHaveLength(37);
+    expect(fixtures).toHaveLength(45);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -192,6 +196,72 @@ describe("BFE-008 decision details", () => {
   });
 });
 
+describe("BFE-008 review fixes", () => {
+  const auto = { secure: { state: "literal", value: "auto" } };
+  const details = (r: { evidence: { detail: string }[] }): string =>
+    r.evidence.map((e) => e.detail).join("\n");
+
+  it("proxy overrides trust proxy only for express-session auto", () => {
+    const off = { deployment: { trustProxy: "off" } };
+    // proxy omitted follows trust proxy (S6 fail when off)
+    expect(evaluateSessionCookies(one(auto, off)).status).toBe("fail");
+    // proxy:true ignored when secure is not auto
+    const t = { proxy: { state: "literal", value: true } };
+    expect(evaluateSessionCookies(one({ ...t, secure: { state: "default" } }, off)).status).toBe(
+      "fail",
+    );
+  });
+
+  it("maps auto to the secure:true row for res.cookie and cookie-session", () => {
+    const off = { deployment: { trustProxy: "off" } };
+    const http = { deployment: { https: "unknown" } };
+    for (const kind of ["res-cookie", "cookie-session"]) {
+      const c = { ...auto, kind, ...(kind === "res-cookie" ? { purpose: "session" } : {}) };
+      const hardened = { ...c, httpOnly: { state: "literal", value: true } };
+      expect(evaluateSessionCookies(one(hardened, off)).status).toBe("pass");
+      expect(evaluateSessionCookies(one(hardened, http)).status).toBe("pass");
+    }
+  });
+
+  it("does not call an expires-only cookie a browser-session cookie", () => {
+    const r = evaluateSessionCookies(
+      one({
+        maxAge: { state: "default" },
+        expires: { state: "literal", ms: 400 * 86_400_000 },
+      }),
+    );
+    expect(details(r)).not.toMatch(/browser-session/);
+    const none = evaluateSessionCookies(one({ maxAge: { state: "default" } }));
+    expect(details(none)).toMatch(/maxAge/);
+    const ok = evaluateSessionCookies(
+      one({ maxAge: { state: "default" }, expires: { state: "literal", ms: 3_600_000 } }),
+    );
+    expect(ok.status).toBe("pass");
+    expect(details(ok)).not.toMatch(/browser-session/);
+  });
+
+  it("assesses expires non-literal and path", () => {
+    const nl = { expires: { state: "non-literal" } };
+    expect(evaluateSessionCookies(one(nl)).status).toBe("not_assessed");
+    expect(evaluateSessionCookies(one({ path: { state: "non-literal" } })).status).toBe(
+      "not_assessed",
+    );
+    expect(evaluateSessionCookies(one({ path: { state: "literal" } })).status).toBe("pass");
+    const opts = evaluateSessionCookies(one({ cookieOptions: "non-literal" }));
+    expect(details(opts)).toMatch(/domain D3/);
+  });
+
+  it("reports a set domain as evidence without echoing it", () => {
+    const r = evaluateSessionCookies(one({ domain: { state: "literal" } }));
+    expect(details(r)).toMatch(/domain P1 warning \(low\).*subdomain/);
+  });
+
+  it("an https-unknown auto declaration is S4 not_assessed", () => {
+    const r = evaluateSessionCookies(one(auto, { deployment: { https: "unknown" } }));
+    expect(details(r)).toMatch(/secure S4/);
+  });
+});
+
 describe("BFE-008 input schema", () => {
   const reject = (input: unknown): void => {
     expect(sessionCookiesInputSchema.safeParse(input).success).toBe(false);
@@ -217,6 +287,18 @@ describe("BFE-008 input schema", () => {
     reject(one({ kind: "res-cookie" })); // res-cookie without purpose
   });
 
+  it("rejects option values on cookieOptions absent and proxy outside express-session", () => {
+    reject(one({ cookieOptions: "absent" })); // base carries literal secure/sameSite/maxAge
+    reject(one({ proxy: { state: "literal", value: true }, kind: "cookie-session" }));
+    const bare = {
+      cookieOptions: "absent",
+      secure: { state: "default" },
+      sameSite: { state: "default" },
+      maxAge: { state: "default" },
+    };
+    expect(sessionCookiesInputSchema.safeParse(one(bare)).success).toBe(true);
+  });
+
   it("accepts purpose session on a non-res-cookie declaration", () => {
     expect(evaluateSessionCookies(one({ purpose: "session" })).status).toBe("pass");
   });
@@ -226,7 +308,7 @@ describe("BFE-008 registry integration", () => {
   it("is registered, sorted and runs through the engine", () => {
     expect(builtinRules.map((r) => r.id)).toEqual([...builtinRules.map((r) => r.id)].sort());
     expect(builtinRules).toContain(bfe008);
-    expect(bfe008).toMatchObject({ id: "BFE-008", version: "1.0.0", defaultSeverity: "high" });
+    expect(bfe008).toMatchObject({ id: "BFE-008", version: "2.0.0", defaultSeverity: "high" });
     const findings = runRules(createRegistry([bfe008]), build({}), { now: NOW });
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ ruleId: "BFE-008", severity: "high", status: "pass" });

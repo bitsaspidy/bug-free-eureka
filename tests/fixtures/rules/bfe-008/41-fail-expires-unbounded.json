@@ -1,0 +1,20 @@
+{
+  "name": "fail-expires-unbounded",
+  "description": "M1 via expires",
+  "overrides": {
+    "cookies": [
+      {
+        "maxAge": {
+          "state": "default"
+        },
+        "expires": {
+          "state": "unbounded"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

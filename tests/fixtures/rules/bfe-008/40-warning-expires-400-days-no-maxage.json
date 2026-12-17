@@ -1,0 +1,21 @@
+{
+  "name": "warning-expires-400-days-no-maxage",
+  "description": "M2 via expires; not a browser-session cookie",
+  "overrides": {
+    "cookies": [
+      {
+        "maxAge": {
+          "state": "default"
+        },
+        "expires": {
+          "state": "literal",
+          "ms": 34560000000
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "medium"
+  }
+}

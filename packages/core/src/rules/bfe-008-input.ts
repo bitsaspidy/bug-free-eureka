@@ -15,7 +15,11 @@ const option = <T extends z.ZodType>(value: T) =>
     z.strictObject({ state: z.literal("non-literal") }),
   ]);
 
-const maxAge = z.discriminatedUnion("state", [
+/** A presence-only option: the value is never carried (a domain or path may be sensitive). */
+const presence = z.strictObject({ state: z.enum(["default", "literal", "non-literal"]) });
+
+/** A cookie lifetime in ms (maxAge, or time until a literal expires date). */
+const lifetime = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("default") }),
   z.strictObject({
     state: z.literal("literal"),
@@ -35,7 +39,11 @@ export const sessionCookieDeclarationSchema = z
     secure: option(z.union([z.boolean(), z.literal("auto")])),
     httpOnly: option(z.boolean()),
     sameSite: option(z.enum(["lax", "strict", "none", "off"])),
-    maxAge,
+    maxAge: lifetime,
+    expires: lifetime, // absolute date; ms is the time from scan to expiry, far future is unbounded
+    domain: presence, // Domain widens the cookie to subdomains
+    path: presence,
+    proxy: option(z.boolean()), // express-session only: overrides trust proxy for secure "auto"
     name: z.strictObject({ state: z.enum(["default", "custom", "non-literal"]) }),
     secret: z.strictObject({
       state: z.enum([
@@ -48,6 +56,18 @@ export const sessionCookieDeclarationSchema = z
       ]),
     }),
   })
+  .refine(
+    (d) => d.kind === "express-session" || d.proxy.state === "default",
+    "proxy applies to express-session only",
+  )
+  .refine(
+    (d) =>
+      d.cookieOptions !== "absent" ||
+      [d.secure, d.httpOnly, d.sameSite, d.maxAge, d.expires, d.domain, d.path].every(
+        (o) => o.state === "default",
+      ),
+    "cookieOptions absent cannot carry option values",
+  )
   .refine(
     (d) => d.kind === "res-cookie" || d.purpose === undefined || d.purpose === "session",
     "purpose other than session applies to res-cookie only",

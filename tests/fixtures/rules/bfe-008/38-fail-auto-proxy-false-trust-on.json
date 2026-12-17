@@ -1,0 +1,22 @@
+{
+  "name": "fail-auto-proxy-false-trust-on",
+  "description": "S6: express-session proxy:false overrides trust proxy on",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        },
+        "proxy": {
+          "state": "literal",
+          "value": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

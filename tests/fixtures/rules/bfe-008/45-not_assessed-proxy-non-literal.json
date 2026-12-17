@@ -1,0 +1,21 @@
+{
+  "name": "not_assessed-proxy-non-literal",
+  "description": "D3 for the express-session proxy option",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        },
+        "proxy": {
+          "state": "non-literal"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

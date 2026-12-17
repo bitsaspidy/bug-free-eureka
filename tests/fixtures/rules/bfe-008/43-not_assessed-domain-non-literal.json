@@ -1,0 +1,17 @@
+{
+  "name": "not_assessed-domain-non-literal",
+  "description": "D3 for domain",
+  "overrides": {
+    "cookies": [
+      {
+        "domain": {
+          "state": "non-literal"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

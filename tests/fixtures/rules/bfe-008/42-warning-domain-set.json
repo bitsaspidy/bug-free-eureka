@@ -1,0 +1,17 @@
+{
+  "name": "warning-domain-set",
+  "description": "P1: Domain widens the cookie to subdomains",
+  "overrides": {
+    "cookies": [
+      {
+        "domain": {
+          "state": "literal"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "low"
+  }
+}

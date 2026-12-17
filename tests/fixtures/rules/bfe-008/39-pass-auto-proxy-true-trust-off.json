@@ -1,0 +1,25 @@
+{
+  "name": "pass-auto-proxy-true-trust-off",
+  "description": "S7: express-session proxy:true overrides trust proxy off",
+  "overrides": {
+    "deployment": {
+      "trustProxy": "off"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": "auto"
+        },
+        "proxy": {
+          "state": "literal",
+          "value": true
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

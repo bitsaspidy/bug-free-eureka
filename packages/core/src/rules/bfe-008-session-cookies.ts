@@ -48,7 +48,7 @@ interface SecureResult {
   outcome: SecureOutcome;
 }
 
-function secureAuto(dep: Deployment, row: string): SecureResult {
+function secureAuto(dep: Deployment, row: string, trust: Deployment["trustProxy"]): SecureResult {
   if (dep.https === "unknown") {
     return {
       outcome: "unknown",
@@ -97,7 +97,7 @@ function secureAuto(dep: Deployment, row: string): SecureResult {
       ),
     };
   }
-  if (dep.trustProxy === "on") {
+  if (trust === "on") {
     return {
       outcome: "secure",
       factor: f(
@@ -109,7 +109,7 @@ function secureAuto(dep: Deployment, row: string): SecureResult {
       ),
     };
   }
-  if (dep.trustProxy === "off") {
+  if (trust === "off") {
     return {
       outcome: "insecure",
       factor: f(
@@ -133,6 +133,28 @@ function secureAuto(dep: Deployment, row: string): SecureResult {
   };
 }
 
+/**
+ * express-session "auto": the proxy option overrides the app trust proxy setting for the
+ * secure check (true trusts X-Forwarded-Proto, false ignores it, omitted follows trust proxy).
+ */
+function secureAutoSession(d: SessionCookieDeclaration, dep: Deployment): SecureResult {
+  if (d.proxy.state === "non-literal") {
+    return {
+      outcome: "unknown",
+      factor: f(
+        "secure",
+        "D3",
+        "not_assessed",
+        "low",
+        "the express-session proxy option is not a literal",
+      ),
+    };
+  }
+  let trust = dep.trustProxy;
+  if (d.proxy.state === "literal") trust = d.proxy.value ? "on" : "off";
+  return secureAuto(dep, "S7", trust);
+}
+
 function secureFactor(d: SessionCookieDeclaration, dep: Deployment): SecureResult {
   if (d.cookieOptions === "non-literal" || d.secure.state === "non-literal") {
     return {
@@ -146,9 +168,21 @@ function secureFactor(d: SessionCookieDeclaration, dep: Deployment): SecureResul
       factor: f("secure", "S1", "pass", "high", "Secure is set to true"),
     };
   }
-  if (d.secure.state === "literal" && d.secure.value === "auto") return secureAuto(dep, "S7");
+  // "auto" is an express-session feature. res.cookie and cookie-session treat it as a truthy
+  // value, so it maps to the secure:true row (S1).
+  if (d.secure.state === "literal" && d.secure.value === "auto") {
+    if (d.kind !== "express-session") {
+      return {
+        outcome: "secure",
+        factor: f("secure", "S1", "pass", "high", "Secure is set (auto counts as true here)"),
+      };
+    }
+    return secureAutoSession(d, dep);
+  }
   // cookie-session without a value decides per connection, like "auto"; others omit Secure.
-  if (d.secure.state === "default" && d.kind === "cookie-session") return secureAuto(dep, "S7");
+  if (d.secure.state === "default" && d.kind === "cookie-session") {
+    return secureAuto(dep, "S7", dep.trustProxy);
+  }
   const how = d.secure.state === "default" ? "Secure is not set" : "Secure is false";
   if (dep.https === "yes") {
     return {
@@ -276,28 +310,60 @@ function sameSiteFactor(d: SessionCookieDeclaration, secure: SecureOutcome): Fac
   );
 }
 
-function maxAgeFactor(d: SessionCookieDeclaration): Factor {
-  if (d.cookieOptions === "non-literal" || d.maxAge.state === "non-literal") {
-    return f("maxAge", "D3", "not_assessed", "low", "the cookie options are not literals");
+/** Lifetime of one option (maxAge or expires); "none" means the option is omitted. */
+function lifetimeFactor(
+  d: SessionCookieDeclaration,
+  key: "maxAge" | "expires",
+): Factor | undefined {
+  const opt = d[key];
+  if (d.cookieOptions === "non-literal" || opt.state === "non-literal") {
+    return f(key, "D3", "not_assessed", "low", "the cookie options are not literals");
   }
-  if (d.maxAge.state === "unbounded") {
+  if (opt.state === "unbounded") {
     return f(
-      "maxAge",
+      key,
       "M1",
       "fail",
       "medium",
-      "maxAge is unbounded, so the session cookie never expires on its own",
+      `${key} is unbounded, so the session cookie never expires on its own`,
     );
   }
-  if (d.maxAge.state === "default") {
-    return f("maxAge", "M4", "pass", "high", "no maxAge: a browser-session cookie");
+  if (opt.state === "default") {
+    // Only a cookie with neither maxAge nor expires is a browser-session cookie.
+    const other = d[key === "maxAge" ? "expires" : "maxAge"];
+    if (key === "expires" || other.state !== "default") return undefined;
+    return f(key, "M4", "pass", "high", "no maxAge or expires: a browser-session cookie");
   }
-  if (d.maxAge.ms > VERY_LONG_MS) {
-    return f("maxAge", "M2", "warning", "medium", "maxAge is longer than 365 days");
+  if (opt.ms > VERY_LONG_MS) {
+    return f(key, "M2", "warning", "medium", `${key} is longer than 365 days`);
   }
-  return d.maxAge.ms > LONG_MS
-    ? f("maxAge", "M3", "warning", "low", "maxAge is longer than 30 days")
-    : f("maxAge", "M4", "pass", "high", "maxAge is within 30 days");
+  return opt.ms > LONG_MS
+    ? f(key, "M3", "warning", "low", `${key} is longer than 30 days`)
+    : f(key, "M4", "pass", "high", `${key} is within 30 days`);
+}
+
+/** Domain widens the cookie to every subdomain; Path is informational. Neither carries a value. */
+function scopeFactors(d: SessionCookieDeclaration): Factor[] {
+  const out: Factor[] = [];
+  for (const key of ["domain", "path"] as const) {
+    const state = d.cookieOptions === "non-literal" ? "non-literal" : d[key].state;
+    if (state === "non-literal") {
+      out.push(f(key, "D3", "not_assessed", "low", "the cookie options are not literals"));
+    } else if (state === "literal" && key === "domain") {
+      out.push(
+        f(
+          key,
+          "P1",
+          "warning",
+          "low",
+          "Domain is set, so the cookie is also sent to every subdomain; one weak subdomain exposes the session",
+        ),
+      );
+    } else if (state === "literal") {
+      out.push(f(key, "P2", "pass", "high", "Path is set"));
+    }
+  }
+  return out;
 }
 
 function nameFactor(d: SessionCookieDeclaration): Factor | undefined {
@@ -404,12 +470,11 @@ function assess(d: SessionCookieDeclaration, dep: Deployment): DState | undefine
     ];
   } else {
     const secure = secureFactor(d, dep);
-    factors = [
-      secure.factor,
-      httpOnlyFactor(d),
-      sameSiteFactor(d, secure.outcome),
-      maxAgeFactor(d),
-    ];
+    factors = [secure.factor, httpOnlyFactor(d), sameSiteFactor(d, secure.outcome)];
+    for (const lt of [lifetimeFactor(d, "maxAge"), lifetimeFactor(d, "expires")]) {
+      if (lt) factors.push(lt);
+    }
+    factors.push(...scopeFactors(d));
     for (const extra of [nameFactor(d), secretFactor(d)]) if (extra) factors.push(extra);
   }
   return { d, factors, ...worst(factors) };
@@ -574,7 +639,7 @@ export function evaluateSessionCookies(raw: unknown): RuleResult {
 
 export const bfe008: Rule<unknown> = {
   id: "BFE-008",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Insecure session-cookie properties",
   description:
     "Checks declared session-cookie options (Secure, HttpOnly, SameSite, lifetime, name, secret source) for express-session, cookie-session and res.cookie. A pass means the declared properties passed in the supplied evidence, not that sessions are secure.",
