@@ -1,0 +1,22 @@
+{
+  "name": "pass-http-declared",
+  "description": "S3: plain HTTP declared, secure absent",
+  "overrides": {
+    "deployment": {
+      "https": "no",
+      "tlsTermination": "unknown",
+      "trustProxy": "unknown"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}

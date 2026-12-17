@@ -77,7 +77,7 @@ npx bug-free-eureka audit --format sarif --output results.sarif --fail-on high
 | BFE-002 | Unsafe CORS on sensitive endpoints | high | Planned (v0.3) |
 | [BFE-004](docs/rules/BFE-004.md) | Missing declared login rate-limit policy | high | Implemented |
 | BFE-007 | Stack traces in production error handling | medium | Planned (v0.3) |
-| BFE-008 | Insecure session-cookie properties | high | Planned (v0.3) |
+| [BFE-008](docs/rules/BFE-008.md) | Insecure session-cookie properties | high | Implemented |
 
 Every finding is `pass`, `fail` or `not_assessed`, with evidence and a suggested fix. Severities are defaults, not a judgment of your actual risk.
 

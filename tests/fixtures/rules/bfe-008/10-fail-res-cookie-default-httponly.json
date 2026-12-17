@@ -1,0 +1,25 @@
+{
+  "name": "fail-res-cookie-default-httponly",
+  "description": "H2",
+  "overrides": {
+    "cookies": [
+      {
+        "kind": "res-cookie",
+        "purpose": "session",
+        "httpOnly": {
+          "state": "default"
+        },
+        "name": {
+          "state": "custom"
+        },
+        "secret": {
+          "state": "not-applicable"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

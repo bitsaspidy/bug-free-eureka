@@ -1,0 +1,25 @@
+{
+  "name": "adversarial-fail-hides-unknown",
+  "description": "a fail stands even beside an unresolved declaration",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "literal",
+          "value": false
+        }
+      },
+      {
+        "location": "src/c.ts:9",
+        "secure": {
+          "state": "non-literal"
+        },
+        "cookieOptions": "non-literal"
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

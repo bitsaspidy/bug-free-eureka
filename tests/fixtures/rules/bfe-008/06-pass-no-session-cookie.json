@@ -1,0 +1,11 @@
+{
+  "name": "pass-no-session-cookie",
+  "description": "no declaration, complete coverage",
+  "overrides": {
+    "cookies": []
+  },
+  "expected": {
+    "status": "pass",
+    "confidence": "low"
+  }
+}

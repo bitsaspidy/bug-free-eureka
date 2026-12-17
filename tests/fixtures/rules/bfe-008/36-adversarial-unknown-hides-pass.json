@@ -1,0 +1,17 @@
+{
+  "name": "adversarial-unknown-hides-pass",
+  "description": "pass plus unresolved is not_assessed",
+  "overrides": {
+    "cookies": [
+      {},
+      {
+        "location": "src/c.ts:9",
+        "scope": "unresolved"
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

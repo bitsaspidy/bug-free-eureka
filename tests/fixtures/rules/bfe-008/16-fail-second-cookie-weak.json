@@ -1,0 +1,20 @@
+{
+  "name": "fail-second-cookie-weak",
+  "description": "the worst declaration decides",
+  "overrides": {
+    "cookies": [
+      {},
+      {
+        "location": "src/b.ts:3",
+        "httpOnly": {
+          "state": "literal",
+          "value": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

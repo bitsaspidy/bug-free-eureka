@@ -1,0 +1,17 @@
+{
+  "name": "fail-secure-absent-https",
+  "description": "S2",
+  "overrides": {
+    "cookies": [
+      {
+        "secure": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

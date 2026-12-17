@@ -1,0 +1,22 @@
+{
+  "name": "adversarial-evidence-leak",
+  "description": "hostile location, limits and a literal secret: output carries none of them",
+  "overrides": {
+    "cookies": [
+      {
+        "location": "../../etc/passwd\nCANARY2<script>",
+        "secret": {
+          "state": "literal"
+        }
+      }
+    ],
+    "coverage": {
+      "complete": false,
+      "limitsHit": ["CANARY3<SCRIPT>alert(1)</SCRIPT>"]
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}
