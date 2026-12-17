@@ -1,0 +1,17 @@
+{
+  "name": "fail-maxage-unbounded",
+  "description": "M1",
+  "overrides": {
+    "cookies": [
+      {
+        "maxAge": {
+          "state": "unbounded"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "medium"
+  }
+}

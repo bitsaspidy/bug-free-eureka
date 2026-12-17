@@ -1,0 +1,25 @@
+{
+  "name": "warning-samesite-absent-no-secure",
+  "description": "C7 over plain HTTP",
+  "overrides": {
+    "deployment": {
+      "https": "no",
+      "tlsTermination": "unknown",
+      "trustProxy": "unknown"
+    },
+    "cookies": [
+      {
+        "secure": {
+          "state": "default"
+        },
+        "sameSite": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "medium"
+  }
+}

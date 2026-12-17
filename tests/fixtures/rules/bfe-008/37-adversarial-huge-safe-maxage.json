@@ -1,0 +1,18 @@
+{
+  "name": "adversarial-huge-safe-maxage",
+  "description": "maxAge at the safe-integer limit is a warning, not a crash",
+  "overrides": {
+    "cookies": [
+      {
+        "maxAge": {
+          "state": "literal",
+          "ms": 9007199254740991
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "medium"
+  }
+}

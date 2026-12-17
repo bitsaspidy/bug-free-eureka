@@ -1,0 +1,17 @@
+{
+  "name": "warning-default-name",
+  "description": "N1",
+  "overrides": {
+    "cookies": [
+      {
+        "name": {
+          "state": "default"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "low"
+  }
+}

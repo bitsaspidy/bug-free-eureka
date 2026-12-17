@@ -46,6 +46,7 @@ export default defineConfig({
           { text: "BFE-005 Sensitive logging", link: "/rules/BFE-005" },
           { text: "BFE-006 Trusted proxy", link: "/rules/BFE-006" },
           { text: "BFE-007 Stack traces", link: "/rules/BFE-007" },
+          { text: "BFE-008 Session cookies", link: "/rules/BFE-008" },
         ],
       },
       {

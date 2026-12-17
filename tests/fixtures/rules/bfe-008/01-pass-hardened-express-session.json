@@ -1,0 +1,9 @@
+{
+  "name": "pass-hardened-express-session",
+  "description": "base: all properties hardened",
+  "overrides": {},
+  "expected": {
+    "status": "pass",
+    "confidence": "medium"
+  }
+}
