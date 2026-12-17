@@ -9,7 +9,7 @@ Bug-Free Eureka is in early development. Read this before you rely on a result.
 - **Not a penetration test or a runtime monitor.** It sends no requests to your app and never runs your code.
 - **Not a replacement for your proxy, WAF or gateway.** It does not know what Nginx, a CDN or a load balancer does unless you declare it.
 - **Beta only.** The published versions are betas (`0.1.0-beta.N`); there is no stable release yet. APIs, option names, the finding model and report formats may change before 1.0. See the [beta testing guide](/beta).
-- **Five rules only:** BFE-001, BFE-002, BFE-003, BFE-005 and BFE-006. Hardening middleware (security headers and similar) is not built.
+- **Eight rules only:** BFE-001 to BFE-008. BFE-009 and BFE-010 are planned for a later release. Hardening middleware (security headers and similar) is not built.
 
 ## `not_assessed` is not a pass
 
