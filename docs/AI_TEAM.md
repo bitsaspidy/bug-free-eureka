@@ -6,14 +6,16 @@
 | Agent | Owns | Writes | Model |
 |---|---|---|---|
 | `eureka-lead` | scope, plan, delegation, decisions, PRs, owner report | process docs only | session model |
-| `rule-analyst` | rule specs `docs/rules/BFE-xxx.md` with decision tables & verified references | specs | sonnet |
-| `core-engineer` | `packages/core` — engine, rules, redaction, reports | code + tests | sonnet |
-| `integrations-engineer` | `packages/express`, `packages/cli`, `examples/` | code + tests | sonnet |
-| `qa-engineer` | independent verification, missing tests, READY verdict | tests only | sonnet |
-| `security-reviewer` | security review of sensitive diffs & releases | nothing (read-only) | opus |
-| `security-tester` | runs attacks on our own code (SEC-xxx tests) + dependency watch & upgrade proposals | security tests only | sonnet |
-| `devops-release` | tooling, workspaces, exports, GitHub Actions, Changesets, npm OIDC | config + workflows | sonnet |
-| `docs-community` | README, docs/, community & sponsor files | docs | haiku |
+| `rule-analyst` | rule specs `docs/rules/BFE-xxx.md` with decision tables & verified references | specs | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `core-engineer` | `packages/core` — engine, rules, redaction, reports | code + tests | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `integrations-engineer` | `packages/express`, `packages/cli`, `examples/` | code + tests | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `qa-engineer` | independent verification, missing tests, READY verdict | tests only | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `security-reviewer` | security review of sensitive diffs & releases | nothing (read-only) | Opus 5.6 (`claude-opus-5-6`) |
+| `security-tester` | runs attacks on our own code (SEC-xxx tests) + dependency watch & upgrade proposals | security tests only | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `devops-release` | tooling, workspaces, exports, GitHub Actions, Changesets, npm OIDC | config + workflows | Sonnet 5.6 (`claude-sonnet-5-6`) |
+| `docs-community` | README, docs/, community & sponsor files | docs | Haiku (`haiku` alias) |
+
+Opus and Sonnet roles pin a full model ID, so a role never changes model without a PR. To move to a new version, change `model:` in `.claude/agents/*.md` and this table. `haiku` is an alias and follows the newest Haiku. The Codex mirror sets no model.
 
 ## Routing
 | Task | Team (→ = sequence, + = parallel) |

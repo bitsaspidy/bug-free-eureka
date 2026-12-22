@@ -11,8 +11,8 @@ description: Usage-saving rules for the owner's 5-hour limit — when to spawn a
 | ≤3 tool calls, or a question one Grep answers | inline, no agent |
 | One focused change in one package | 1 specialist (+ qa) |
 | Independent pieces (e.g. docs + CI) | parallel specialists, one message |
-| Security-sensitive diff | add security-reviewer (opus) — once, at the end, not per iteration |
-| Pure prose (README, community files) | docs-community (haiku) |
+| Security-sensitive diff | add security-reviewer (Opus 5.6) — once, at the end, not per iteration |
+| Pure prose (README, community files) | docs-community (Haiku) |
 
 ## Reading
 * Glob → Grep (`output_mode: files_with_matches`) → Read with `offset/limit`. Never Read lockfiles, `dist/`, `coverage/`, `node_modules/`.
@@ -24,7 +24,7 @@ description: Usage-saving rules for the owner's 5-hour limit — when to spawn a
 * Long installs/builds: `run_in_background` and keep working.
 
 ## Writing
-* Agents return ≤150-word reports, `file:line` refs, no pasted code or full logs.
+* Agents return ≤150-word reports, `file:line` refs, no pasted code or full logs. Never drop a failure, an assumption or something you didn't test to stay under a word limit: go over it instead.
 * Lead's owner report ≤15 lines.
 * Don't re-read a file you just wrote.
 

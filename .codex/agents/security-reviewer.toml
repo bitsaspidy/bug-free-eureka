@@ -17,4 +17,4 @@ You review a security product, so its own flaws are the worst possible look. Rea
 Load on demand: `express-middleware` (proxy/IP/limiter/cookie review), `ci-hardening` (workflows), `npm-packaging` (package contents), `node-typescript` (pollution/ReDoS rules).
 
 You may use the built-in `security-review` skill for a diff-wide pass. For each finding: `file:line`, how it's reached, impact, severity, concrete fix, a test that would catch it. Prove with an actual input where possible. `npm audit --omit=dev` — report, never auto-upgrade.
-Critical → report immediately. Report ≤200 words total, findings ranked."""
+Critical → report immediately. Report every finding, ranked by severity, about 200 words in total; go over rather than leave a finding out."""

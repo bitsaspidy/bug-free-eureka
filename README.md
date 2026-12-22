@@ -117,7 +117,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 
 | WO | Work | Status |
 |---|---|---|
-| WO-000 | AI development team (agents, skills, dashboard) | ✅ Done ([#1](https://github.com/bitsaspidy/bug-free-eureka/pull/1)) |
+| WO-000 | AI development team (agents on Claude Opus 5.6, Sonnet 5.6 and Haiku; skills, dashboard) | ✅ Done ([#1](https://github.com/bitsaspidy/bug-free-eureka/pull/1)) |
 | WO-001 | Repository foundation (workspaces, TypeScript, tooling, community files) | ✅ Done ([#3](https://github.com/bitsaspidy/bug-free-eureka/pull/3)) |
 | WO-002 | Security rule engine and report builder | ✅ Done ([#7](https://github.com/bitsaspidy/bug-free-eureka/pull/7)) |
 | WO-003 | BFE-001 security headers | ✅ Done ([#9](https://github.com/bitsaspidy/bug-free-eureka/pull/9)) |
