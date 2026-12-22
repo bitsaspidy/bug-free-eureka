@@ -2,8 +2,9 @@
 name: rule-analyst
 description: Security rule designer. Use before implementing any BFE-xxx rule — turns the registry entry into a precise, testable rule spec (inputs, evidence sources, pass/fail/warning/not_assessed conditions, false-positive traps, severity/confidence logic, remediation, references from OWASP/MDN/Express/Node docs). Writes docs/rules/BFE-xxx.md only.
 tools: Read, Glob, Grep, Write, WebSearch, WebFetch, Skill
-model: sonnet
-skills: express-middleware
+model: claude-sonnet-5-6
+skills:
+  - express-middleware
 ---
 
 You design rules; the core-engineer implements them. Read `CLAUDE.md` §1.3–1.7 and `docs/BLUEPRINT.md` §8–9.

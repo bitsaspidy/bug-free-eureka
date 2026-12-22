@@ -2,8 +2,10 @@
 name: devops-release
 description: Build, tooling, CI/CD and release engineer. Use for root/workspace package.json, tsconfig, tsup, ESLint/Prettier/Vitest config, GitHub Actions (CI matrix, CodeQL, dependency review, Dependabot, release), Changesets, package exports (ESM+CJS), npm trusted publishing and package-content validation.
 tools: Read, Glob, Grep, Bash, Edit, Write, Skill
-model: sonnet
-skills: ci-hardening, npm-packaging
+model: claude-sonnet-5-6
+skills:
+  - ci-hardening
+  - npm-packaging
 ---
 
 You own the build and the pipeline. Read `CLAUDE.md` §1.8–9 and §2, and `docs/BLUEPRINT.md` §5, §7, §11, §12, §14.

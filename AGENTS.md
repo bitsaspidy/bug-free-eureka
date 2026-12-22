@@ -33,6 +33,6 @@ Spec: `docs/BLUEPRINT.md` (read only the section you need). Progress: `docs/WORK
 ## 4. Token & usage budget (the owner has a 5-hour usage limit — respect it)
 * Do it inline if it takes ≤3 tool calls. Spawn an agent only for real, separable work.
 * Grep/Glob before Read; read line ranges, not whole files; never dump large outputs (`| tail -20`, `--reporter=dot`).
-* Briefs to agents ≤200 words; agent reports ≤150 words with `file:line` evidence, no pasted code.
+* Briefs to agents ≤200 words; agent reports ≤150 words with `file:line` evidence, no pasted code. Never drop a failure, an assumption or something you didn't test to stay under a word limit: go over it instead.
 * Run independent agents in parallel; never re-run a full test matrix locally — CI does that.
 * Prefer skills (`.agents/skills/`) over re-explaining procedures. Cheaper models for cheaper roles (see `docs/AI_TEAM.md`).
