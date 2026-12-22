@@ -160,6 +160,14 @@ function judgePolicy(p: Policy, dep: Deployment, opts: LoginRateLimitOptions): O
       `allows about ${Math.floor(perMinute)} attempts per minute per key, above ${opts.warnAttemptsPerMinute}`,
     );
   }
+  // L9a: burst. A long window hides a large budget behind a low average rate, yet a client can
+  // spend the whole budget at once (for example 1,000,000 attempts per 30 days).
+  if (max > opts.warnAttemptsPerWindow) {
+    return out(
+      "warning",
+      `allows ${max} attempts per key in one window, above ${opts.warnAttemptsPerWindow}; all of them can be used at once`,
+    );
+  }
   // L6: store caveats.
   if (p.store === "memory" && instances === "unknown") {
     return out("warning", "in-memory counters and the number of instances is not declared", "low");

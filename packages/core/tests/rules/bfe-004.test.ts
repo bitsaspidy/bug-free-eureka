@@ -68,7 +68,7 @@ const gwDep = (g: Record<string, unknown>, instances = "single") => ({
 
 describe("BFE-004 spec fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(43);
+    expect(fixtures).toHaveLength(46);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -116,6 +116,9 @@ describe("BFE-004 caps and invalid input", () => {
     ["1 MB location", { authRoutes: [route({ location: "a".repeat(1_000_000) })] }],
     ["unknown key", { extra: 1 }],
     ["__proto__ key", { authRoutes: [JSON.parse('{"__proto__": {"x": 1}}')] }],
+    ["window option 0", { options: { warnAttemptsPerWindow: 0 } }],
+    ["window option float", { options: { warnAttemptsPerWindow: 1.5 } }],
+    ["warn option above the default fail", { options: { warnAttemptsPerMinute: 61 } }],
     ["options unordered", { options: { warnAttemptsPerMinute: 10, failAttemptsPerMinute: 5 } }],
   ])("rejects %s as not_assessed without echoing values", (_n, over) => {
     const r = run(over as Record<string, unknown>);
@@ -137,6 +140,51 @@ describe("BFE-004 policy branches", () => {
     expect(run({ authRoutes: [route()], limiters: [l], options: strict }).status).toBe("fail");
     const mid = { warnAttemptsPerMinute: 1, failAttemptsPerMinute: 100 };
     expect(run({ authRoutes: [route()], limiters: [l], options: mid }).status).toBe("warning");
+  });
+
+  // Limits are "above": the threshold itself does not trigger. 1 s = 1000 ms, 30 days = 2.592e9 ms.
+  it.each([
+    ["30 per minute", 30, 60_000, "pass"],
+    ["31 per minute", 31, 60_000, "warning"],
+    ["60 per minute", 60, 60_000, "warning"],
+    ["61 per minute", 61, 60_000, "fail"],
+    ["100 per hour", 100, 3_600_000, "pass"],
+    ["101 per hour", 101, 3_600_000, "warning"],
+    ["1,000,000 per 30 days", 1_000_000, 2_592_000_000, "warning"],
+    ["a large window that is also above the fail rate", 1_000_000, 3_600_000, "fail"],
+  ])("default thresholds: %s gives the same result for a limiter and a gateway", (...c) => {
+    const [, max, windowMs, status] = c;
+    const policy = { max: L(max), windowMs: L(windowMs) };
+    expect(run({ authRoutes: [route()], limiters: [lim(policy)] }).status).toBe(status);
+    const viaGateway = run({
+      authRoutes: [route({ limiterIds: [] })],
+      deployment: gwDep({ declaredPolicy: { covers: "all", key: "ip", ...policy } }),
+    });
+    expect(viaGateway.status).toBe(status);
+  });
+
+  it("names the window budget in the evidence", () => {
+    const l = lim({ max: L(1_000_000), windowMs: L(2_592_000_000) });
+    const r = run({ authRoutes: [route()], limiters: [l] });
+    expect(text(r)).toContain("allows 1000000 attempts per key in one window, above 100");
+  });
+
+  it("honours a custom warnAttemptsPerWindow and keeps the other defaults", () => {
+    const at = (max: number, warnAttemptsPerWindow: number) =>
+      run({
+        authRoutes: [route()],
+        limiters: [lim({ max: L(max), windowMs: L(86_400_000) })],
+        options: { warnAttemptsPerWindow },
+      }).status;
+    expect(at(10, 10)).toBe("pass");
+    expect(at(11, 10)).toBe("warning");
+    expect(at(1000, 1000)).toBe("pass");
+  });
+
+  it("lets a project raise failAttemptsPerMinute back to the old default", () => {
+    const l = lim({ max: L(100), windowMs: L(60_000) });
+    const options = { failAttemptsPerMinute: 600 };
+    expect(run({ authRoutes: [route()], limiters: [l], options }).status).toBe("warning");
   });
 
   it("passes a window of one hour at a literal max", () => {
@@ -255,13 +303,14 @@ describe("BFE-004 aggregation", () => {
 
 // Every combination of limiter and deployment facts, checked against a short restatement of the
 // spec. The oracle is written separately from the rule on purpose: it catches a false pass no
-// fixture thought of. Rates themselves are covered by the threshold tests above.
+// fixture thought of. L(101) per 900000 ms is a low rate but a burst above the window default; other
+// rates are covered by the threshold tests above.
 describe("BFE-004 never gives a false pass", () => {
   it("passes only when every fact about the limiter is known and safe", () => {
     const literalOr = (value: number, other: string) => [L(value), { state: other }];
     const wrong: string[] = [];
     let passes = 0;
-    for (const max of [...literalOr(5, "unbounded"), { state: "non-literal" }])
+    for (const max of [...literalOr(5, "unbounded"), L(101), { state: "non-literal" }])
       for (const windowMs of literalOr(900_000, "non-literal"))
         for (const key of [
           "ip",
@@ -285,7 +334,8 @@ describe("BFE-004 never gives a false pass", () => {
                           key === "ip-and-account" ||
                           (key === "default" && source === "bfe-express");
                         const safe =
-                          max.state === "literal" &&
+                          "value" in max &&
+                          max.value <= 100 &&
                           windowMs.state === "literal" &&
                           !skipPresent &&
                           (byReqIp || key === "account") &&
