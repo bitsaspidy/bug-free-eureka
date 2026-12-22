@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-006.md section 2.1). */
 const MAX_ENTRIES = 64;
@@ -46,10 +47,12 @@ export const trustedProxyInputSchema = z.strictObject({
       location: z.string().max(MAX_LOCATION).exactOptional(),
     })
     .refine((t) => (t.state === "set") === (t.value !== undefined), "value must match state"),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
 export type TrustedProxyInput = z.infer<typeof trustedProxyInputSchema>;

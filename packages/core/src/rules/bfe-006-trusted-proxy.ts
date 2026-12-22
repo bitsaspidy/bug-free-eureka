@@ -432,7 +432,7 @@ export function evaluateTrustedProxy(raw: unknown): RuleResult {
 
 export const bfe006: Rule<unknown> = {
   id: "BFE-006",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Unsafe trusted-proxy configuration",
   description:
     "Compares the Express trust proxy setting with the declared proxy topology. A pass means the setting matched the declared topology in the supplied evidence, not that the application is secure.",

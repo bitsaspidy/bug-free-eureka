@@ -68,7 +68,7 @@ const gwDep = (g: Record<string, unknown>, instances = "single") => ({
 
 describe("BFE-004 spec fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(42);
+    expect(fixtures).toHaveLength(43);
   });
 
   describe.each(fixtures)("$name", (fx) => {

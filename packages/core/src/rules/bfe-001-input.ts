@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 /** Upper bound for any single header value (4 MiB). Larger input is rejected, not truncated. */
 const MAX_VALUE = 4 * 1024 * 1024;
@@ -48,11 +49,13 @@ export const securityHeadersInputSchema = z.strictObject({
     present: tri,
     headerConfig: z.enum(["supplied", "not_supplied"]),
   }),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(500)).max(MAX_LIMITS),
-    unresolvedMiddleware: z.boolean(),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(500)).max(MAX_LIMITS),
+      unresolvedMiddleware: z.boolean(),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
   settings: z.strictObject({ poweredBy: z.enum(["disabled", "enabled", "unknown"]) }),
   helmet: z.strictObject({
     dependency: z.enum(["present", "absent", "unknown"]),

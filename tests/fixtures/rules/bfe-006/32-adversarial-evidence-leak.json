@@ -15,7 +15,7 @@
       "location": "../../etc/passwd\nCANARY2"
     },
     "coverage": {
-      "complete": true,
+      "complete": false,
       "limitsHit": ["CANARY3"]
     }
   },

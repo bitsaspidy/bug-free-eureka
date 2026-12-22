@@ -1,0 +1,17 @@
+{
+  "name": "adversarial-complete-with-limits-hit",
+  "description": "a scan that hit limits cannot also claim to be complete; the same input without the limit passes",
+  "overrides": {
+    "deployment": {
+      "topology": "none"
+    },
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

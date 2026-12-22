@@ -1,0 +1,35 @@
+{
+  "name": "adversarial-complete-with-limits-hit",
+  "description": "a scan that hit limits cannot also claim to be complete; the same input without the limit passes",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "json",
+        "source": "express",
+        "scope": "global",
+        "location": "src/app.ts:10",
+        "limit": {
+          "state": "default"
+        }
+      },
+      {
+        "kind": "urlencoded",
+        "source": "express",
+        "scope": "global",
+        "location": "src/app.ts:10",
+        "limit": {
+          "state": "default"
+        }
+      }
+    ],
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"],
+      "unresolvedMiddleware": false
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

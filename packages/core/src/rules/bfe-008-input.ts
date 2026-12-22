@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-008.md section 2.1). */
 const MAX_DECLARATIONS = 50;
@@ -83,10 +84,12 @@ export const sessionCookiesInputSchema = z.strictObject({
     trustProxy: z.enum(["off", "on", "unknown"]),
   }),
   cookies: z.array(sessionCookieDeclarationSchema).max(MAX_DECLARATIONS),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
 export type SessionCookiesInput = z.infer<typeof sessionCookiesInputSchema>;

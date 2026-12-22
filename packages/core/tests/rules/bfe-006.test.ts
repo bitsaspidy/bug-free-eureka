@@ -62,7 +62,7 @@ const CANARIES = /CANARY\d|10\.99\.88\.77|<script\b|etc\/passwd/i;
 
 describe("BFE-006 spec fixtures", () => {
   it("loads every fixture (spec fixtures 33 and 34 are schema tests below)", () => {
-    expect(fixtures).toHaveLength(36);
+    expect(fixtures).toHaveLength(37);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -306,10 +306,12 @@ describe("BFE-006 input schema and adversarial input", () => {
         value: { kind: "list", entries: ["10.99.88.77"] },
         location: "../../etc/passwd\nCANARY2",
       },
-      coverage: { complete: true, limitsHit: ["CANARY3"] },
+      coverage: { complete: false, limitsHit: ["CANARY3"] },
     });
     const r = evaluateTrustedProxy(input);
-    expect(r.status).toBe("pass");
+    // Not an input error: the values are valid, the incomplete scan is what blocks a pass.
+    expect(r.status).toBe("not_assessed");
+    expect(JSON.stringify(r)).not.toContain("input invalid");
     expect(JSON.stringify(r)).not.toMatch(CANARIES);
     expect(JSON.stringify(r)).toContain("unknown-location");
   });

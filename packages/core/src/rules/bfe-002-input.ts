@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-002.md section 2.1). */
 const MAX_CONFIGS = 32;
@@ -45,10 +46,12 @@ export const corsInputSchema = z.strictObject({
     /** Does a proxy, CDN or gateway add or override Access-Control-* headers? */
     addsCorsHeaders: tri,
   }),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
 export type CorsInput = z.infer<typeof corsInputSchema>;

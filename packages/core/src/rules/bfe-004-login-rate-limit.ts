@@ -432,7 +432,7 @@ export function evaluateLoginRateLimit(raw: unknown): RuleResult {
 
 export const bfe004: Rule<unknown> = {
   id: "BFE-004",
-  version: "2.0.0",
+  version: "3.0.0",
   title: "Missing declared login rate-limit policy",
   description:
     "Checks that authentication-like routes (login, token, password reset, OTP verification) have a declared, effective rate-limit policy in the supplied evidence. A pass does not mean the application is secure or resistant to credential stuffing or brute force.",

@@ -352,7 +352,7 @@ export function evaluateSensitiveLogging(raw: unknown): RuleResult {
 
 export const bfe005: Rule<unknown> = {
   id: "BFE-005",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Sensitive data in configured logging",
   description:
     "Checks whether configured request loggers write credentials (auth headers, cookies, passwords, OTPs, tokens) without redaction. A pass means no unredacted sensitive data was found in the supplied logging configuration, not that the application is secure.",

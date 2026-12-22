@@ -72,7 +72,7 @@ const detailText = (r: ReturnType<typeof run>) => r.evidence.map((e) => e.detail
 
 describe("BFE-003 spec fixtures", () => {
   it("covers every JSON fixture (spec 1-30 and 34-36; 31-33 are code tests below)", () => {
-    expect(fixtures).toHaveLength(33);
+    expect(fixtures).toHaveLength(34);
     expect(fixtures[5]?.name).toBe("warning-proxy-cap-declared");
     expect(fixtures[19]?.name).toBe("fail-proxy-nginx-partial");
   });

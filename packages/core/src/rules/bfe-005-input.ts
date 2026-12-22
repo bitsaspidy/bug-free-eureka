@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-005.md section 2.1). */
 const MAX_LOGGERS = 100;
@@ -50,10 +51,12 @@ export const loggerSchema = z.strictObject({
 export const sensitiveLoggingInputSchema = z.strictObject({
   app: z.strictObject({ expressAppFound: z.boolean() }),
   loggers: z.array(loggerSchema).max(MAX_LOGGERS),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
 export type SensitiveLoggingInput = z.infer<typeof sensitiveLoggingInputSchema>;

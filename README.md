@@ -130,7 +130,7 @@ Updated with every work order. Full details are on the [work-order board](docs/W
 | WO-010 | npm publishing (Changesets, package validation, OIDC, provenance) | ✅ Done ([#33](https://github.com/bitsaspidy/bug-free-eureka/pull/33)) |
 | WO-011 | Sponsors and governance | ✅ Done ([#34](https://github.com/bitsaspidy/bug-free-eureka/pull/34)) |
 | WO-012 | External beta (betas `0.1.0-beta.0`, `beta.1`, `beta.2` and `beta.3` published, testing guide, feedback form) | ✅ Done ([#36](https://github.com/bitsaspidy/bug-free-eureka/pull/36), [#37](https://github.com/bitsaspidy/bug-free-eureka/pull/37)) |
-| WO-013 | Stable v1.0.0 (community files: NOTICE, CHANGELOG, compatibility, threat model) | 🔄 In progress |
+| WO-013 | Stable v1.0.0 (community files, adversarial tests and scan-coverage check done; API decisions and the 1.0.0 release left) | 🔄 In progress |
 | WO-014 | Post-launch improvement | ⏳ To do |
 
 ## What it is not

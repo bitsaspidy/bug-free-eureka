@@ -428,7 +428,7 @@ export function evaluateRequestSize(raw: unknown): RuleResult {
 
 export const bfe003: Rule<unknown> = {
   id: "BFE-003",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Missing request-size limit",
   description:
     "Checks that request-body readers (body parsers, multer, raw stream readers) have bounded size limits in the supplied evidence. A pass does not mean the application is secure or resistant to denial of service.",
