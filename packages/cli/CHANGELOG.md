@@ -1,5 +1,12 @@
 # @bug-free-eureka/cli
 
+## 0.1.0-beta.4
+
+### Patch Changes
+
+- Updated dependencies [003744a]
+  - @bug-free-eureka/core@0.1.0-beta.4
+
 ## 0.1.0-beta.3
 
 ### Patch Changes
