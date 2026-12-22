@@ -1,0 +1,23 @@
+{
+  "name": "adversarial-client-error-label",
+  "description": "calling the errors client-only does not excuse sending a stack",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "client-errors-only"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "adversarial-errorhandler-beside-safe",
+  "description": "the errorhandler package is not excused by a safe handler beside it",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      },
+      {
+        "kind": "errorhandler-package",
+        "scope": "global",
+        "location": "src/app.ts:40"
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}

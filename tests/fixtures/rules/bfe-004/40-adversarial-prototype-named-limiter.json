@@ -1,0 +1,20 @@
+{
+  "name": "adversarial-prototype-named-limiter",
+  "description": "a limiter reference named like an Object.prototype member does not resolve to anything",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/r1.ts:12",
+        "limiterIds": ["constructor", "__proto__", "toString"]
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

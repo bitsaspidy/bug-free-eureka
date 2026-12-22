@@ -64,7 +64,7 @@ const detailText = (r: ReturnType<typeof run>) => r.evidence.map((e) => e.detail
 
 describe("BFE-007 fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(28);
+    expect(fixtures).toHaveLength(34);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -248,6 +248,53 @@ describe("BFE-007 review fixes", () => {
     const r = run({ coverage: { complete: true, limitsHit: ["x"] } });
     expect(r.status).toBe("not_assessed");
     expect(detailText(r)).toContain("input invalid");
+  });
+});
+
+// Every combination of facts, checked against a short restatement of the spec. The oracle is
+// written separately from the rule on purpose: it catches a false pass no fixture thought of.
+describe("BFE-007 never gives a false pass", () => {
+  it("passes only when nothing risky or unknown was declared", () => {
+    const sent = ["sent", "not_sent", "non-literal", "sent-outside-production"];
+    const wrong: string[] = [];
+    let passes = 0;
+    for (const production of ["declared", "not_declared"])
+      for (const nodeEnv of ["production", "other", "unset", "non-literal", "unknown"])
+        for (const defaultErrorHandler of ["active", "replaced", "unknown"])
+          for (const scope of ["global", "route", "conditional", "unresolved"])
+            for (const errorClass of ["unexpected", "client-errors-only", "unknown"])
+              for (const stack of sent)
+                for (const message of sent)
+                  for (const errorObject of sent) {
+                    const response = { stack, message, errorObject, errorClass };
+                    const facts = { production, nodeEnv, defaultErrorHandler, scope, ...response };
+                    const isProd = production === "declared" && nodeEnv === "production";
+                    const hidden = (v: string) =>
+                      v === "not_sent" || (v === "sent-outside-production" && isProd);
+                    const safe =
+                      (scope === "global" || scope === "route") &&
+                      hidden(stack) &&
+                      hidden(errorObject) &&
+                      (hidden(message) ||
+                        (errorClass === "client-errors-only" &&
+                          (message === "sent" || message === "sent-outside-production") &&
+                          // Known to be sent or not sent; an unknown environment is not enough.
+                          (message === "sent" ||
+                            (production === "declared" &&
+                              ["other", "unset"].includes(nodeEnv))))) &&
+                      (defaultErrorHandler === "active"
+                        ? isProd
+                        : defaultErrorHandler === "replaced" && scope === "global");
+                    const { status } = run({
+                      app: { defaultErrorHandler },
+                      environment: { production, nodeEnv },
+                      declarations: [decl({ scope, response })],
+                    });
+                    if (status === "pass") passes++;
+                    if ((status === "pass") !== safe) wrong.push(JSON.stringify(facts));
+                  }
+    expect(wrong).toEqual([]);
+    expect(passes).toBeGreaterThan(0);
   });
 });
 

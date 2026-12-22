@@ -1,0 +1,27 @@
+{
+  "name": "adversarial-complete-with-limits-hit",
+  "description": "a scan that hit limits cannot also claim to be complete",
+  "overrides": {
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"]
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

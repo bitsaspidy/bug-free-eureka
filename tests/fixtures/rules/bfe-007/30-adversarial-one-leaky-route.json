@@ -1,0 +1,34 @@
+{
+  "name": "adversarial-one-leaky-route",
+  "description": "a leaking route handler is not hidden by a safe global handler",
+  "overrides": {
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      },
+      {
+        "kind": "custom-handler",
+        "scope": "route",
+        "location": "src/admin.ts:3",
+        "response": {
+          "stack": "sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "fail",
+    "confidence": "high"
+  }
+}
