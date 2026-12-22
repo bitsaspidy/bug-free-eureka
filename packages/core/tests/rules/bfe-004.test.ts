@@ -68,7 +68,7 @@ const gwDep = (g: Record<string, unknown>, instances = "single") => ({
 
 describe("BFE-004 spec fixtures", () => {
   it("covers every JSON fixture", () => {
-    expect(fixtures).toHaveLength(36);
+    expect(fixtures).toHaveLength(42);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -250,6 +250,72 @@ describe("BFE-004 aggregation", () => {
     expect(`${r.remediation} ${text(r)}`).not.toMatch(
       /compliant|bug-free|\bis secure\b|brute-force-proof/i,
     );
+  });
+});
+
+// Every combination of limiter and deployment facts, checked against a short restatement of the
+// spec. The oracle is written separately from the rule on purpose: it catches a false pass no
+// fixture thought of. Rates themselves are covered by the threshold tests above.
+describe("BFE-004 never gives a false pass", () => {
+  it("passes only when every fact about the limiter is known and safe", () => {
+    const literalOr = (value: number, other: string) => [L(value), { state: other }];
+    const wrong: string[] = [];
+    let passes = 0;
+    for (const max of [...literalOr(5, "unbounded"), { state: "non-literal" }])
+      for (const windowMs of literalOr(900_000, "non-literal"))
+        for (const key of [
+          "ip",
+          "account",
+          "ip-and-account",
+          "spoofable-header",
+          "default",
+          "non-literal",
+        ])
+          for (const source of ["bfe-express", "other"])
+            for (const store of ["memory", "shared", "unknown"])
+              for (const storeFailMode of ["fail-open", "fail-closed", "unknown"])
+                for (const skipPresent of [false, true])
+                  for (const instances of ["single", "multiple", "unknown"])
+                    for (const trustProxy of ["none", "all", "unknown"])
+                      for (const present of ["no", "unknown"]) {
+                        const l = { max, windowMs, key, source, store, storeFailMode, skipPresent };
+                        const single = instances === "single";
+                        const byReqIp =
+                          key === "ip" ||
+                          key === "ip-and-account" ||
+                          (key === "default" && source === "bfe-express");
+                        const safe =
+                          max.state === "literal" &&
+                          windowMs.state === "literal" &&
+                          !skipPresent &&
+                          (byReqIp || key === "account") &&
+                          // req.ip is only the client when trust proxy is known, or no proxy exists.
+                          (!byReqIp ||
+                            trustProxy === "none" ||
+                            (trustProxy === "unknown" && present === "no")) &&
+                          (store === "shared"
+                            ? storeFailMode === "fail-closed" ||
+                              (storeFailMode === "unknown" && instances !== "multiple")
+                            : single);
+                        const { status } = run({
+                          authRoutes: [route()],
+                          limiters: [lim(l)],
+                          deployment: {
+                            instances,
+                            trustProxy,
+                            gateway: {
+                              present,
+                              rateLimitConfig: "not_supplied",
+                              appReachableDirectly: "unknown",
+                            },
+                          },
+                        });
+                        if (status === "pass") passes++;
+                        if ((status === "pass") !== safe)
+                          wrong.push(JSON.stringify({ ...l, instances, trustProxy, present }));
+                      }
+    expect(wrong).toEqual([]);
+    expect(passes).toBeGreaterThan(0);
   });
 });
 

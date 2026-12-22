@@ -1,0 +1,26 @@
+{
+  "name": "adversarial-hidden-middleware",
+  "description": "unresolved middleware blocks a pass even with a safe global handler",
+  "overrides": {
+    "coverage": {
+      "unresolvedMiddleware": true
+    },
+    "declarations": [
+      {
+        "kind": "custom-handler",
+        "scope": "global",
+        "location": "src/errors.ts:12",
+        "response": {
+          "stack": "not_sent",
+          "message": "not_sent",
+          "errorObject": "not_sent",
+          "errorClass": "unexpected"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}
