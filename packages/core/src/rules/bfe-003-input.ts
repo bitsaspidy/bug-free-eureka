@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 const MAX_DECLARATIONS = 200;
 const MAX_LIMITS = 200;
@@ -75,11 +76,13 @@ export const requestSizeInputSchema = z.strictObject({
     expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
     legacyBodyParser: z.boolean(),
   }),
-  coverage: z.strictObject({
-    complete: z.boolean(),
-    limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-    unresolvedMiddleware: z.boolean(),
-  }),
+  coverage: z
+    .strictObject({
+      complete: z.boolean(),
+      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+      unresolvedMiddleware: z.boolean(),
+    })
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
   declarations: z.array(bodyDeclarationSchema).max(MAX_DECLARATIONS),
   proxy: z.strictObject({
     present: tri,

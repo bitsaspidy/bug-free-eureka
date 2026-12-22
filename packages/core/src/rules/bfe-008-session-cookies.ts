@@ -639,7 +639,7 @@ export function evaluateSessionCookies(raw: unknown): RuleResult {
 
 export const bfe008: Rule<unknown> = {
   id: "BFE-008",
-  version: "2.0.0",
+  version: "3.0.0",
   title: "Insecure session-cookie properties",
   description:
     "Checks declared session-cookie options (Secure, HttpOnly, SameSite, lifetime, name, secret source) for express-session, cookie-session and res.cookie. A pass means the declared properties passed in the supplied evidence, not that sessions are secure.",

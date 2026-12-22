@@ -3,7 +3,7 @@
   "description": "canaries in locations and limitsHit",
   "overrides": {
     "coverage": {
-      "complete": true,
+      "complete": false,
       "limitsHit": ["CANARY456"]
     },
     "declarations": [

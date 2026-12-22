@@ -1,0 +1,37 @@
+{
+  "name": "adversarial-complete-with-limits-hit",
+  "description": "a scan that hit limits cannot also claim to be complete; the same input without the limit passes",
+  "overrides": {
+    "loggers": [
+      {
+        "library": "pino-http",
+        "kind": "request",
+        "scope": "global",
+        "location": "src/app.ts:12",
+        "emits": {
+          "requestHeaders": "yes",
+          "responseHeaders": "no",
+          "requestBody": "no",
+          "query": "no"
+        },
+        "redaction": {
+          "state": "paths",
+          "paths": [
+            "req.headers.authorization",
+            "req.headers[\"proxy-authorization\"]",
+            "req.headers.cookie",
+            "req.headers[\"x-api-key\"]"
+          ]
+        }
+      }
+    ],
+    "coverage": {
+      "complete": true,
+      "limitsHit": ["CANARY456"]
+    }
+  },
+  "expected": {
+    "status": "not_assessed",
+    "confidence": "low"
+  }
+}

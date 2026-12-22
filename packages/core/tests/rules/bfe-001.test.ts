@@ -81,7 +81,7 @@ const fixtures: Fixture[] = readdirSync(FIXTURE_DIR)
 
 describe("BFE-001 spec fixtures", () => {
   it("covers all 24 spec fixtures plus the HSTS-missing fixture", () => {
-    expect(fixtures).toHaveLength(25);
+    expect(fixtures).toHaveLength(26);
   });
 
   describe.each(fixtures)("$name", (fx) => {

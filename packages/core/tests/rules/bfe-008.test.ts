@@ -72,7 +72,7 @@ const CANARIES = /CANARY\d|hunter2|<script\b|etc\/passwd/i;
 
 describe("BFE-008 spec fixtures", () => {
   it("loads every fixture", () => {
-    expect(fixtures).toHaveLength(45);
+    expect(fixtures).toHaveLength(46);
   });
 
   describe.each(fixtures)("$name", (fx) => {
@@ -308,7 +308,7 @@ describe("BFE-008 registry integration", () => {
   it("is registered, sorted and runs through the engine", () => {
     expect(builtinRules.map((r) => r.id)).toEqual([...builtinRules.map((r) => r.id)].sort());
     expect(builtinRules).toContain(bfe008);
-    expect(bfe008).toMatchObject({ id: "BFE-008", version: "2.0.0", defaultSeverity: "high" });
+    expect(bfe008).toMatchObject({ id: "BFE-008", version: "3.0.0", defaultSeverity: "high" });
     const findings = runRules(createRegistry([bfe008]), build({}), { now: NOW });
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ ruleId: "BFE-008", severity: "high", status: "pass" });

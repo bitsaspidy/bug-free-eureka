@@ -31,6 +31,7 @@ export const bfeXxx: RuleDefinition<Input> = {
 };
 ```
 * Validate input with the schema first; invalid input → `not_assessed` finding with evidence "input invalid: <path>" (no values).
+* Input with a `coverage` block: add `.refine(coverageIsConsistent, COVERAGE_CONTRADICTION)` from `shared/coverage.ts`, plus an `adversarial-complete-with-limits-hit` fixture.
 * Evidence `detail` describes *what* was found, never the secret value; mask with core's `mask()`.
 * `references` = URLs from the spec only.
 * Bump `version` on any behavior change; patch for wording, minor for new detection, major for changed status outcomes.

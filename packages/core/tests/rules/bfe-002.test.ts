@@ -48,7 +48,7 @@ const CANARIES = /CANARY|evil\.test|<script\b|etc\/passwd/i;
 
 describe("BFE-002 spec fixtures", () => {
   it("loads every fixture", () => {
-    expect(fixtures).toHaveLength(51);
+    expect(fixtures).toHaveLength(52);
   });
 
   describe.each(fixtures)("$name", (fx) => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 const MAX_ROUTES = 200;
 const MAX_LIMITERS = 200;
@@ -75,11 +76,13 @@ export const loginRateLimitInputSchema = z
       expressAppFound: z.boolean(),
       expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
     }),
-    coverage: z.strictObject({
-      complete: z.boolean(),
-      limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
-      unresolvedMiddleware: z.boolean(),
-    }),
+    coverage: z
+      .strictObject({
+        complete: z.boolean(),
+        limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
+        unresolvedMiddleware: z.boolean(),
+      })
+      .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
     authRoutes: z.array(authRouteSchema).max(MAX_ROUTES),
     limiters: z.array(limiterSchema).max(MAX_LIMITERS),
     deployment: z.strictObject({

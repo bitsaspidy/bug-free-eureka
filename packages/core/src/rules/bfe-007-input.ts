@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
 
 const MAX_DECLARATIONS = 200;
 const MAX_LIMITS = 200;
@@ -49,11 +50,7 @@ export const stackTracesInputSchema = z.strictObject({
       limitsHit: z.array(z.string().max(MAX_LOCATION)).max(MAX_LIMITS),
       unresolvedMiddleware: z.boolean(),
     })
-    // A scan that hit limits is by definition not complete.
-    .refine((c) => !(c.complete && c.limitsHit.length > 0), {
-      message: "complete cannot be true when limitsHit is not empty",
-      path: ["complete"],
-    }),
+    .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
   environment: z.strictObject({
     /** Whether the input describes the production deployment at all. */
     production: z.enum(["declared", "not_declared"]),
