@@ -1,0 +1,39 @@
+{
+  "name": "warning-large-window",
+  "description": "1000000 attempts per 30 days: low average rate, but all usable at once",
+  "overrides": {
+    "authRoutes": [
+      {
+        "id": "r1",
+        "kind": "login",
+        "detection": "declared",
+        "scope": "resolved",
+        "location": "src/auth.ts:12",
+        "limiterIds": ["l1"]
+      }
+    ],
+    "limiters": [
+      {
+        "id": "l1",
+        "source": "bfe-express",
+        "location": "src/auth.ts:10",
+        "max": {
+          "state": "literal",
+          "value": 1000000
+        },
+        "windowMs": {
+          "state": "literal",
+          "value": 2592000000
+        },
+        "key": "ip",
+        "store": "memory",
+        "storeFailMode": "fail-closed",
+        "skipPresent": false
+      }
+    ]
+  },
+  "expected": {
+    "status": "warning",
+    "confidence": "medium"
+  }
+}

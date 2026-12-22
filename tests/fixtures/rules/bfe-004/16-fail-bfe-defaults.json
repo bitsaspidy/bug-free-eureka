@@ -1,6 +1,6 @@
 {
-  "name": "warning-bfe-defaults",
-  "description": "bfe-express defaults (100 per minute) above warn threshold",
+  "name": "fail-bfe-defaults",
+  "description": "bfe-express defaults (100 per minute) above the fail threshold",
   "overrides": {
     "authRoutes": [
       {
@@ -31,7 +31,7 @@
     ]
   },
   "expected": {
-    "status": "warning",
+    "status": "fail",
     "confidence": "medium"
   }
 }

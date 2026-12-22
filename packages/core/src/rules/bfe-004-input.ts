@@ -59,10 +59,16 @@ export const limiterSchema = z.strictObject({
   skipPresent: z.boolean(),
 });
 
+/**
+ * Thresholds used by judgePolicy. A value must be above the threshold to trigger it.
+ * The two per-minute options judge the average rate; warnAttemptsPerWindow judges the burst one
+ * window allows, because all of a window's attempts can be used at once.
+ */
 export const rateLimitOptionsSchema = z
   .strictObject({
     warnAttemptsPerMinute: posInt.default(30),
-    failAttemptsPerMinute: posInt.default(600),
+    failAttemptsPerMinute: posInt.default(60),
+    warnAttemptsPerWindow: posInt.default(100),
   })
   .refine((o) => o.warnAttemptsPerMinute <= o.failAttemptsPerMinute, {
     message: "warnAttemptsPerMinute must not exceed failAttemptsPerMinute",
