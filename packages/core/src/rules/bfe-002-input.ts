@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-002.md section 2.1). */
 const MAX_CONFIGS = 32;
@@ -35,6 +36,7 @@ export const corsConfigSchema = z.strictObject({
 
 /** Zod schema for the BFE-002 input contract (docs/rules/BFE-002.md section 2.1). */
 export const corsInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({ expressAppFound: z.boolean() }),
   cors: z
     .strictObject({
@@ -54,6 +56,4 @@ export const corsInputSchema = z.strictObject({
     .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
-export type CorsInput = z.infer<typeof corsInputSchema>;
-export type CorsConfig = z.infer<typeof corsConfigSchema>;
-export type CorsOrigin = z.infer<typeof corsOriginSchema>;
+export type { CorsConfig, CorsInput, CorsOrigin } from "../types/rule-inputs.js";

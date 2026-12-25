@@ -1,7 +1,23 @@
 import { maskSecrets } from "./mask.js";
 
+/**
+ * Every error code of the project, in one place so codes stay unique. Adding a code is a minor
+ * change; renaming or removing one is breaking.
+ */
 export type BfeErrorCode =
-  "E_INPUT_INVALID" | "E_RULE_CRASH" | "E_RULE_DUPLICATE" | "E_RULE_ID_INVALID" | "E_RULE_INVALID";
+  // core
+  | "E_INPUT_INVALID"
+  | "E_RULE_CRASH" // never thrown: appears in the evidence of a not_assessed finding
+  | "E_RULE_DUPLICATE"
+  | "E_RULE_ID_INVALID"
+  | "E_RULE_INVALID"
+  // @bug-free-eureka/express
+  | "E_AUDIT_OPTIONS"
+  | "E_RATE_LIMIT_OPTIONS"
+  | "E_REDIS_REPLY"
+  | "E_STORE_TIMEOUT"
+  // @bug-free-eureka/cli
+  | "E_USAGE";
 
 /** Base class. Detect by `code` (string), not `instanceof`, across package boundaries. */
 export class BfeError extends Error {

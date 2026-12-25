@@ -11,7 +11,12 @@ export interface Evidence {
 }
 
 export interface SecurityFinding {
+  /**
+   * Unique id of this finding. It equals `ruleId` while every rule reports one finding; that may
+   * change in a minor release, so use `ruleId` to find out which rule reported it.
+   */
   id: string;
+  /** Id of the rule that reported this finding, for example "BFE-001". */
   ruleId: string;
   ruleVersion: string;
   title: string;
@@ -25,7 +30,8 @@ export interface SecurityFinding {
 }
 
 export interface SecurityReport {
-  schemaVersion: "1.0";
+  /** Report format version, now "1.0". A minor increase only adds fields. */
+  schemaVersion: string;
   toolVersion: string;
   generatedAt: string;
   scanScope: string[];

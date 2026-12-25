@@ -331,7 +331,7 @@ export function evaluateStackTraces(raw: unknown): RuleResult {
 
 export const bfe007: Rule<unknown> = {
   id: "BFE-007",
-  version: "2.0.0",
+  version: "2.1.0",
   title: "Stack traces in production error handling",
   description:
     "Checks the supplied evidence for error handlers that send stacks, messages or error objects to clients, and for production environments where Express's default handler would expose stacks. A pass does not mean the application is secure.",

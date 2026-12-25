@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 const MAX_DECLARATIONS = 200;
 const MAX_LIMITS = 200;
@@ -71,6 +72,7 @@ export const requestSizeOptionsSchema = z
 
 /** Zod schema for the BFE-003 input contract (docs/rules/BFE-003.md section 2.1). */
 export const requestSizeInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({
     expressAppFound: z.boolean(),
     expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
@@ -107,7 +109,8 @@ export const requestSizeInputSchema = z.strictObject({
   options: requestSizeOptionsSchema.exactOptional(),
 });
 
-export type RequestSizeInput = z.infer<typeof requestSizeInputSchema>;
-export type RequestSizeOptions = z.infer<typeof requestSizeOptionsSchema>;
-export type BodyDeclaration = z.infer<typeof bodyDeclarationSchema>;
-export type LimitValue = z.infer<typeof limitValueSchema>;
+// After parsing, the defaults are filled in. The public types (types/rule-inputs.ts) describe
+// what a user writes, where every option is optional.
+export type ParsedRequestSizeInput = z.infer<typeof requestSizeInputSchema>;
+export type ParsedRequestSizeOptions = z.infer<typeof requestSizeOptionsSchema>;
+export type { BodyDeclaration, LimitValue } from "../types/rule-inputs.js";

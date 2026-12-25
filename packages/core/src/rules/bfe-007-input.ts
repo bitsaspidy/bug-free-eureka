@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 const MAX_DECLARATIONS = 200;
 const MAX_LIMITS = 200;
@@ -35,6 +36,7 @@ export const errorHandlerDeclarationSchema = z
 
 /** Zod schema for the BFE-007 input contract (docs/rules/BFE-007.md section 2.1). */
 export const stackTracesInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({
     expressAppFound: z.boolean(),
     expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
@@ -60,5 +62,4 @@ export const stackTracesInputSchema = z.strictObject({
   declarations: z.array(errorHandlerDeclarationSchema).max(MAX_DECLARATIONS),
 });
 
-export type StackTracesInput = z.infer<typeof stackTracesInputSchema>;
-export type ErrorHandlerDeclaration = z.infer<typeof errorHandlerDeclarationSchema>;
+export type { ErrorHandlerDeclaration, StackTracesInput } from "../types/rule-inputs.js";

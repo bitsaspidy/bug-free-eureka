@@ -198,6 +198,14 @@ describe("registry", () => {
     expect(runRules(reg, {}, { now: NOW })).toHaveLength(2);
   });
 
+  it("runRules accepts a registry from the other build (ESM or CJS), and still validates it", () => {
+    // Not an instance of this build's RuleRegistry class: only `list()` is used.
+    const foreign = (rules: Rule[]) => ({ list: () => rules });
+    const rule = makeRule("BFE-001", () => ok("pass"));
+    expect(runRules(foreign([rule]), {}, { now: NOW })).toHaveLength(1);
+    expect(() => runRules(foreign([rule, rule]), {}, { now: NOW })).toThrow(DuplicateRuleError);
+  });
+
   it("rejects invalid run options with a typed error", () => {
     for (const now of ["yesterday", new Date("nope"), 5, undefined]) {
       expect(() => runRules([], {}, { now } as never)).toThrow(InputInvalidError);

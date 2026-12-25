@@ -1,6 +1,7 @@
 import express5 from "express";
 import express4 from "express4";
-import { REDIS_HIT_SCRIPT, REDIS_RESET_SCRIPT, type RedisEval } from "../src/index.js";
+import type { RedisEval } from "../src/index.js";
+import { REDIS_HIT_SCRIPT, REDIS_RESET_SCRIPT } from "../src/stores.js";
 
 type ExpressFactory = typeof express5;
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isSensitiveKey, MASK, redact, redactHeaders } from "../src/index.js";
+import { MASK } from "../src/engine/mask.js";
+import { isSensitiveKey } from "../src/engine/redact.js";
+import { redact, redactHeaders } from "../src/index.js";
 
 // redaction-check skill canaries
 const C = {

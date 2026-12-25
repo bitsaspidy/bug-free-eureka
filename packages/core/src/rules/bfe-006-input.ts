@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-006.md section 2.1). */
 const MAX_ENTRIES = 64;
@@ -23,6 +24,7 @@ export const trustProxyValueSchema = z.discriminatedUnion("kind", [
 
 /** Zod schema for the BFE-006 input contract (docs/rules/BFE-006.md section 2.1). */
 export const trustedProxyInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({ expressAppFound: z.boolean() }),
   deployment: z
     .strictObject({
@@ -55,5 +57,4 @@ export const trustedProxyInputSchema = z.strictObject({
     .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
-export type TrustedProxyInput = z.infer<typeof trustedProxyInputSchema>;
-export type TrustProxyValue = z.infer<typeof trustProxyValueSchema>;
+export type { TrustProxyValue, TrustedProxyInput } from "../types/rule-inputs.js";

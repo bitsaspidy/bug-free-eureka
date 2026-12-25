@@ -923,7 +923,7 @@ export function evaluateSecurityHeaders(raw: unknown): RuleResult {
 
 export const bfe001: Rule<unknown> = {
   id: "BFE-001",
-  version: "2.0.0",
+  version: "2.1.0",
   title: "Missing recommended security headers",
   description:
     "Checks that recommended HTTP security headers are observed with acceptable values in the supplied evidence. A pass does not mean the application is secure.",
