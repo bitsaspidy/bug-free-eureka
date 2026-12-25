@@ -7,7 +7,7 @@ import {
   type Severity,
 } from "@bug-free-eureka/core";
 import { describePath, loadConfig, type RuleId } from "../config.js";
-import { EXIT, type ExitCode } from "../errors.js";
+import { EXIT, UsageError, type ExitCode } from "../errors.js";
 import { parseJson, readSmallFile, resolveInside, writeAtomic } from "../fs-safe.js";
 import type { CliIo } from "../io.js";
 import { renderJson } from "../output/json.js";
@@ -47,6 +47,17 @@ export function shouldFail(
 export async function audit(root: string, opts: AuditOptions, io: CliIo): Promise<ExitCode> {
   const now = (io.now ?? (() => new Date()))();
   const { config, path: configPath } = await loadConfig(root, opts.config);
+  // Right after `init` no rule has evidence yet. Nothing would be checked, so exiting 0 would make
+  // CI look green. One rule with evidence is enough: the others are reported as not assessed.
+  const hasEvidence = builtinRules.some((rule) => {
+    const ruleCfg = config.rules[rule.id as RuleId];
+    return ruleCfg?.enabled !== false && ruleCfg?.evidence !== undefined;
+  });
+  if (!hasEvidence) {
+    throw new UsageError(
+      'no enabled rule has an evidence file, so nothing was checked. Add one under "rules" in the config',
+    );
+  }
   const configUri = describePath(root, configPath);
   const scope = new Set<string>([configUri]);
   const evidenceUri = new Map<string, string>();

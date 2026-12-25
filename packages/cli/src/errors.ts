@@ -6,7 +6,7 @@ export const EXIT = {
   OK: 0,
   /** At least one finding at or above `--fail-on` (or not assessed, with `--fail-on-unassessed`). */
   FINDINGS: 1,
-  /** Usage or config error: bad flag, missing or invalid config or evidence, path outside the project. */
+  /** Usage or config error: bad flag, missing or invalid config or evidence (also none at all), path outside the project. */
   USAGE: 2,
   /** Internal error (a bug). */
   INTERNAL: 3,

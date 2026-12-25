@@ -63,6 +63,7 @@ Install it as above (or build from this repository), then run it in your project
 
 ```bash
 npx bug-free-eureka init
+# Add an evidence file for at least one rule to the config, then:
 npx bug-free-eureka audit --format sarif --output results.sarif --fail-on high
 ```
 

@@ -6,7 +6,7 @@
 
 **BREAKING:** the public API is cleaned up before 1.0.
 
-- **CLI:** `audit` without a config file now exits 2 instead of 0, because nothing was checked. Run `npx bug-free-eureka init` first, or pass `--config`.
+- **CLI:** `audit` without a config file now exits 2 instead of 0, because nothing was checked. Run `npx bug-free-eureka init` first, or pass `--config`. It also exits 2 when no enabled rule has an evidence file, as is the case right after `init`.
 - **Zod is no longer public.** The `*InputSchema` exports of core and `configSchema` of the CLI are gone. Use the new `validateRuleInput(ruleId, input)` and the plain input types, such as `LoginRateLimitInput`. Options that have a default are now optional in these types.
 - **Errors:** every error extends `BfeError`. The express codes are renamed: `BFE_RATE_LIMIT_OPTIONS` to `E_RATE_LIMIT_OPTIONS`, `BFE_STORE_TIMEOUT` to `E_STORE_TIMEOUT`, `BFE_REDIS_REPLY` to `E_REDIS_REPLY` and `BFE_AUDIT_OPTIONS` to `E_AUDIT_OPTIONS`. The CLI's `UsageError` has the code `E_USAGE`. `createRedisStore` throws `RateLimitOptionsError` instead of `TypeError` when `eval` is not a function.
 - **Internals are no longer exported:** `maskLocation`, `MASK`, `normalizeKey` and `isSensitiveKey` from core, `REDIS_HIT_SCRIPT` and `REDIS_RESET_SCRIPT` from express.

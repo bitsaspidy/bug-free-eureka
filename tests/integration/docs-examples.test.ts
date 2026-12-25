@@ -70,7 +70,7 @@ describe("docs/quickstart.md", () => {
     expect(sarif.version).toBe("2.1.0");
   });
 
-  it("init writes a config with every rule enabled and refuses to overwrite it", () => {
+  it("init writes a config with every rule enabled and refuses to overwrite it; audit then needs evidence", () => {
     const dir = mkdtempSync(join(tmpdir(), "bfe-docs-"));
     temp.push(dir);
     const init = () =>
@@ -78,8 +78,8 @@ describe("docs/quickstart.md", () => {
     expect(init()).toBe(0);
     expect(init()).toBe(2);
     const text = audit(dir);
-    expect(text.code).toBe(0);
-    expect(text.stdout).toContain("8 not assessed");
+    expect(text.code).toBe(2); // no evidence yet: nothing was checked
+    expect(text.stdout).toBe("");
   });
 });
 
