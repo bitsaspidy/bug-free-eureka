@@ -1,4 +1,4 @@
-export const version = "0.1.0-beta.5";
+export const version = "0.1.0-beta.6";
 // Explicit list on purpose: everything named here is public API under SemVer.
 export type {
   BfeLogEvent,
