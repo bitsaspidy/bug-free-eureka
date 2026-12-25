@@ -2,7 +2,7 @@
 
 Bug-Free Eureka's first releases are betas: `0.1.0-beta.N`. This page says how to try a beta and how to tell us what you found.
 
-> **Status:** `0.1.0-beta.5` (the latest beta, with all eight rules) of `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli` is on npm, published by the release workflow with provenance.
+> **Status:** `0.1.0-beta.6` (the latest beta, with all eight rules) of `@bug-free-eureka/core`, `@bug-free-eureka/express` and `@bug-free-eureka/cli` is on npm, published by the release workflow with provenance.
 
 ## What a beta is, and is not
 
@@ -12,7 +12,7 @@ Bug-Free Eureka's first releases are betas: `0.1.0-beta.N`. This page says how t
 
 ## Install a beta
 
-Betas use the npm dist-tag `beta`. Until a stable version exists, the newest beta is also npm's `latest`, so a plain `npm install` gets a beta too. Pin `@beta` or an exact version.
+Betas use the npm dist-tag `beta`. There is no stable version yet. The `latest` tag is moved by hand and can point at an older beta, so pin `@beta` or an exact version.
 
 ```bash
 npm install @bug-free-eureka/express@beta        # Express middleware (pulls in core)
