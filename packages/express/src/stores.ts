@@ -1,3 +1,5 @@
+import { RateLimitOptionsError, RedisStoreReplyError } from "./errors.js";
+
 /**
  * Rate-limit stores. The limiter uses the sliding-window counter algorithm:
  * each store keeps a counter for the current fixed window and returns the
@@ -121,14 +123,6 @@ export const REDIS_HIT_SCRIPT = [
 
 export const REDIS_RESET_SCRIPT = "return redis.call('DEL', KEYS[1], KEYS[2])";
 
-export class RedisStoreReplyError extends Error {
-  readonly code = "BFE_REDIS_REPLY";
-  constructor() {
-    super("Unexpected reply from the Redis eval function: expected an array of two integers.");
-    this.name = "RedisStoreReplyError";
-  }
-}
-
 function toCount(v: unknown): number {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : Number.NaN;
   if (!Number.isFinite(n) || n < 0) throw new RedisStoreReplyError();
@@ -142,7 +136,9 @@ function toCount(v: unknown): number {
  */
 export function createRedisStore(options: RedisStoreOptions): RateLimitStore {
   if (typeof options?.eval !== "function") {
-    throw new TypeError("createRedisStore: `eval` must be a function (see RedisEval docs).");
+    throw new RateLimitOptionsError(
+      "createRedisStore: `eval` must be a function (see RedisEval docs)",
+    );
   }
   const run = options.eval;
   const prefix = options.prefix ?? "bfe:rl:";

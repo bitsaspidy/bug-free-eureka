@@ -31,7 +31,9 @@ app.use("/login", createRateLimiter({ name: "login", limit: 5, onStoreError: "fa
 | `logger` | none | Gets `store_error` and `trust_proxy_true` events (at most one per type per minute). |
 | `name` | `"default"` | Policy name; also separates the keys of different limiters. |
 
-Invalid options throw `RateLimitOptionsError` when the middleware is created.
+Invalid options throw `RateLimitOptionsError` (`code: "E_RATE_LIMIT_OPTIONS"`) when the middleware or the Redis store is created.
+
+A custom `keyGenerator` that uses the client address should pass it through `ipKey(req.ip)`, which groups IPv6 clients by /64 network. Otherwise one client can get a new limit for every address it owns.
 
 **Algorithm:** sliding-window counter. The previous fixed window's count is weighted by how much of it still overlaps the sliding window. Rejected requests are counted too, so a client that keeps hammering stays limited.
 

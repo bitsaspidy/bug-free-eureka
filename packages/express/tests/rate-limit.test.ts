@@ -306,7 +306,7 @@ describe("rate limiter options and helpers", () => {
   });
 
   it("redis store validates its client and replies", async () => {
-    expect(() => createRedisStore({} as never)).toThrow(TypeError);
+    expect(() => createRedisStore({} as never)).toThrow(RateLimitOptionsError);
     const bad = createRedisStore({ eval: () => Promise.resolve("OK") });
     await expect(bad.hit("k", 1000, 0)).rejects.toThrow(RedisStoreReplyError);
     const neg = createRedisStore({ eval: () => Promise.resolve([-1, 0]) });

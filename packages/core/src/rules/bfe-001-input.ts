@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 /** Upper bound for any single header value (4 MiB). Larger input is rejected, not truncated. */
 const MAX_VALUE = 4 * 1024 * 1024;
@@ -40,6 +41,7 @@ export const headerObservationSchema = z.strictObject({
 
 /** Zod schema for the BFE-001 input contract (docs/rules/BFE-001.md section 2.1). */
 export const securityHeadersInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({
     kind: z.enum(["html", "api", "mixed", "unknown"]),
     expressAppFound: z.boolean(),
@@ -73,6 +75,4 @@ export const securityHeadersInputSchema = z.strictObject({
     .exactOptional(),
 });
 
-export type SecurityHeadersInput = z.infer<typeof securityHeadersInputSchema>;
-export type HelmetMount = z.infer<typeof helmetMountSchema>;
-export type HeaderObservation = z.infer<typeof headerObservationSchema>;
+export type { HeaderObservation, HelmetMount, SecurityHeadersInput } from "../types/rule-inputs.js";

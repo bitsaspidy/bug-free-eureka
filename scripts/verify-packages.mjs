@@ -3,7 +3,8 @@
 //   npm run verify:packages -- --no-install
 // 1. Packs core, express and cli into .pack/ (the real tarballs, LICENSE included).
 // 2. Allows only dist/, README.md, LICENSE, package.json (+ cli schema/) in each tarball,
-//    rejects tests, fixtures and sources, and rejects build-machine paths in any file or source map.
+//    rejects tests, fixtures and sources, rejects build-machine paths in any file or source map,
+//    and rejects Zod in the published types.
 // 3. Runs publint and @arethetypeswrong/cli on each tarball.
 // 4. Installs the three tarballs into a fresh temp project and checks ESM import, CJS require,
 //    `bug-free-eureka --version` and `bug-free-eureka audit` (examples/quickstart).
@@ -112,6 +113,8 @@ for (const { dir, extra } of packages) {
     const lower = text.toLowerCase();
     if (leakNeedles.some((needle) => lower.includes(needle)))
       fail(`${name}: ${file} contains a build-machine path`);
+    // Zod is an implementation detail: in a published type, its major version would become ours.
+    if (/\.d\.c?ts$/.test(file) && /["']zod/.test(text)) fail(`${name}: ${file} exposes Zod types`);
     if (!file.endsWith(".map")) continue;
     const { sources = [] } = JSON.parse(text);
     for (const source of sources) {

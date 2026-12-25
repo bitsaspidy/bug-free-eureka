@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { maskSecrets, redact, redactHeaders } from "@bug-free-eureka/core";
 import { z } from "zod";
+import { AuditLoggerOptionsError } from "./errors.js";
 import type { BfeMiddleware, BfeRequest, BfeResponse } from "./types.js";
 
 export interface AuditEvent {
@@ -67,14 +68,6 @@ const optionsSchema = z
     maxQueue: z.number().int().min(1).max(1_000_000).default(1000),
   })
   .strict();
-
-export class AuditLoggerOptionsError extends Error {
-  readonly code = "BFE_AUDIT_OPTIONS";
-  constructor(detail: string) {
-    super(`Invalid audit logger options: ${detail}`);
-    this.name = "AuditLoggerOptionsError";
-  }
-}
 
 const REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
 

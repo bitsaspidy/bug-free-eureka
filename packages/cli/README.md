@@ -46,7 +46,7 @@ A rule without evidence is reported as **not assessed**, which is never a pass. 
 |---|---|
 | 0 | No failed finding at or above `--fail-on` |
 | 1 | At least one failed finding at or above `--fail-on` (or a not assessed rule, with `--fail-on-unassessed`) |
-| 2 | Usage, config or path error: bad flag, invalid config or evidence, path outside the project, existing config without `--force` |
+| 2 | Usage, config or path error: bad flag, no config file (nothing would be checked), invalid config or evidence, path outside the project, existing config without `--force` |
 | 3 | Internal error (a bug): rerun with `--debug` and report it |
 
 Severities are defaults, not risk judgments. A pass does not mean the application is secure.

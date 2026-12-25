@@ -102,14 +102,30 @@ describe("init", () => {
   });
 });
 
+/** A project right after `init`: every rule enabled, no evidence, so all are not assessed. */
+async function initDir(): Promise<string> {
+  const dir = await tempDir();
+  expect((await cli(["init"], dir)).code).toBe(0);
+  return dir;
+}
+
 describe("audit exit codes", () => {
-  it("0: no config, every rule not assessed (not a pass), hint on stderr", async () => {
+  it("2: no config means nothing was checked; no report, hint on stderr", async () => {
     const dir = await tempDir();
+    const r = await cli(["audit", "--output", "report.txt"], dir);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toMatch(/no bug-free-eureka.config.json found, so nothing was checked/);
+    expect(r.stderr).toMatch(/npx bug-free-eureka init/);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it("0: a config without evidence reports every rule as not assessed (not a pass)", async () => {
+    const dir = await initDir();
     const r = await cli(["audit"], dir);
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/0 failed, 0 warnings, 8 not assessed, 0 passed/);
     expect(r.stdout).toMatch(/NOT ASSESSED \(not a pass\) BFE-001/);
-    expect(r.stderr).toMatch(/No bug-free-eureka.config.json found/);
   });
 
   it("1: failed findings at or above --fail-on; thresholds respected", async () => {
@@ -121,7 +137,7 @@ describe("audit exit codes", () => {
   });
 
   it("1: not assessed only fails with --fail-on-unassessed", async () => {
-    const dir = await tempDir();
+    const dir = await initDir();
     expect((await cli(["audit", "--fail-on", "info"], dir)).code).toBe(0);
     expect((await cli(["audit", "--fail-on-unassessed"], dir)).code).toBe(1);
   });
@@ -251,7 +267,7 @@ describe("audit output", () => {
   });
 
   it("colour only on a TTY, never with NO_COLOR, never in json", async () => {
-    const dir = await tempDir();
+    const dir = await initDir();
     expect((await cli(["audit"], dir, { isTTY: true })).stdout).toContain(ESC);
     expect((await cli(["audit"], dir, { isTTY: false })).stdout).not.toContain(ESC);
     expect(
@@ -286,7 +302,7 @@ describe("audit output", () => {
 
 describe("review hardening", () => {
   it("refuses Windows device names for --output on every platform", async () => {
-    const dir = await tempDir();
+    const dir = await initDir();
     for (const name of ["NUL", "con.txt", "reports/LPT1", "aux.sarif."]) {
       const r = await cli(["audit", "--output", name], dir);
       expect(r.code).toBe(2);
@@ -315,14 +331,14 @@ describe("review hardening", () => {
     ]) {
       expect(isReservedName(bad)).toBe(true);
     }
-    const dir = await tempDir();
+    const dir = await initDir();
     expect((await cli(["audit", "--output", "console.json"], dir)).code).toBe(0);
     const nested = await cli(["audit", "--output", "nul/x.json"], dir);
     expect(nested.stderr).toContain("--output: reserved device name");
   });
 
   it("SARIF survives a lone surrogate in a fallback URI", async () => {
-    const dir = await tempDir();
+    const dir = await initDir();
     const r = await cli(["audit", "--format", "json"], dir);
     const report = JSON.parse(r.stdout) as SecurityReport;
     const out = renderSarif(report, { toolVersion: "0.0.0", fallbackUri: () => "e/\ud800.json" });

@@ -11,6 +11,15 @@ How Bug-Free Eureka versions and publishes `@bug-free-eureka/core`, `@bug-free-e
 - npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) only, with [provenance](https://docs.npmjs.com/generating-provenance-statements). There is no `NPM_TOKEN` secret, and no workflow triggered by a pull request has publish credentials.
 - A bad release is fixed forward with a patch. `npm unpublish` is a last resort for leaked secrets or malware.
 
+## What SemVer covers
+
+- **Exports.** Only what a package's entry point exports is public. Tests list the exported names of core and express, so a change there is always deliberate. Zod is used internally and never appears in the published types (`npm run verify:packages` checks this).
+- **Error codes.** Errors extend `BfeError` and carry an `E_*` code. A new code is a minor change. Renaming or removing one is breaking.
+- **Evidence files.** The optional `schemaVersion` is `1`. A new optional field is a minor change and keeps `1`. An older version of the tool reports evidence with a field it does not know as `not_assessed`, never as a pass. A removed field or a changed meaning gets a new number and a major release.
+- **Reports.** `schemaVersion` is `"1.0"`. A minor increase only adds fields. `ruleId` names the rule. `id` identifies the finding; the two are equal today, but a rule may report several findings in a later minor release.
+- **Rule results.** A rule has its own version. A stricter rule can turn a pass into a fail, so its changeset always says so.
+- **CLI.** Commands, options and exit codes are covered. The wording of messages and of the text report is not.
+
 ## How a release happens
 
 1. **Changesets in PRs.** A PR that changes a published package adds a changeset (`npm run changeset`).

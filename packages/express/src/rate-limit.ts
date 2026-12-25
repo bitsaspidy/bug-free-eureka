@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { maskSecrets } from "@bug-free-eureka/core";
 import { z } from "zod";
+import { RateLimitOptionsError, StoreTimeoutError } from "./errors.js";
 import { createMemoryStore, type RateLimitHit, type RateLimitStore } from "./stores.js";
 import type { BfeLogger, BfeMiddleware, BfeRequest } from "./types.js";
 
@@ -71,22 +72,6 @@ const optionsSchema = z
     now: fn(),
   })
   .strict();
-
-export class RateLimitOptionsError extends Error {
-  readonly code = "BFE_RATE_LIMIT_OPTIONS";
-  constructor(detail: string) {
-    super(`Invalid rate limiter options: ${detail}`);
-    this.name = "RateLimitOptionsError";
-  }
-}
-
-export class StoreTimeoutError extends Error {
-  readonly code = "BFE_STORE_TIMEOUT";
-  constructor(ms: number) {
-    super(`Rate-limit store did not answer within ${ms} ms.`);
-    this.name = "StoreTimeoutError";
-  }
-}
 
 /**
  * Client key from an IP: IPv4-mapped IPv6 becomes IPv4; other IPv6 addresses

@@ -66,7 +66,7 @@ export interface SecurityFinding {
   evidence: Evidence[]; remediation: string; references: string[];
 }
 export interface SecurityReport {
-  schemaVersion: "1.0"; toolVersion: string; generatedAt: string; scanScope: string[];
+  schemaVersion: string; toolVersion: string; generatedAt: string; scanScope: string[];
   findings: SecurityFinding[];
   summary: { passed: number; failed: number; warnings: number; notAssessed: number };
 }

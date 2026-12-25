@@ -6,4 +6,5 @@ export type {
   SecurityReport,
   Severity,
 } from "./finding.js";
+export type * from "./rule-inputs.js";
 export type { Rule, RuleContext, RuleResult } from "./rule.js";

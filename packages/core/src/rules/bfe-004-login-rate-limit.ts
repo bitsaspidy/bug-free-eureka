@@ -8,8 +8,8 @@ import {
   type AuthRoute,
   type CountValue,
   type LimiterDeclaration,
-  type LoginRateLimitInput,
-  type LoginRateLimitOptions,
+  type ParsedLoginRateLimitInput,
+  type ParsedLoginRateLimitOptions,
 } from "./bfe-004-input.js";
 
 // Evidence contains only fixed enums, normalized integers, fixed verdict phrases and a
@@ -71,7 +71,7 @@ function resolve(
   return "na"; // non-literal, or a library default that is not pinned by this rule
 }
 
-type Deployment = LoginRateLimitInput["deployment"];
+type Deployment = ParsedLoginRateLimitInput["deployment"];
 
 /** True when the limiter counts per req.ip, so Express `trust proxy` decides who the client is. */
 function usesReqIp(p: Policy): boolean {
@@ -83,7 +83,7 @@ function usesReqIp(p: Policy): boolean {
   );
 }
 
-function judgePolicy(p: Policy, dep: Deployment, opts: LoginRateLimitOptions): Outcome {
+function judgePolicy(p: Policy, dep: Deployment, opts: ParsedLoginRateLimitOptions): Outcome {
   const { instances } = dep;
   const trust = dep.trustProxy ?? "unknown";
   const max = resolve(p.max, p.source, BFE_DEFAULT_MAX);
@@ -194,8 +194,8 @@ const BEST_ORDER: Readonly<Record<Status, number>> = {
 function judgeRoute(
   r: AuthRoute,
   byId: ReadonlyMap<string, LimiterDeclaration>,
-  input: LoginRateLimitInput,
-  opts: LoginRateLimitOptions,
+  input: ParsedLoginRateLimitInput,
+  opts: ParsedLoginRateLimitOptions,
 ): Outcome {
   if (r.scope !== "resolved") {
     return out(
@@ -245,10 +245,10 @@ function judgeRoute(
 }
 
 function judgeGateway(
-  gp: NonNullable<LoginRateLimitInput["deployment"]["gateway"]["declaredPolicy"]>,
+  gp: NonNullable<ParsedLoginRateLimitInput["deployment"]["gateway"]["declaredPolicy"]>,
   reachable: "yes" | "no" | "unknown",
   dep: Deployment,
-  opts: LoginRateLimitOptions,
+  opts: ParsedLoginRateLimitOptions,
 ): Outcome {
   if (gp.covers === "partial") {
     return out(
@@ -440,7 +440,7 @@ export function evaluateLoginRateLimit(raw: unknown): RuleResult {
 
 export const bfe004: Rule<unknown> = {
   id: "BFE-004",
-  version: "4.0.0",
+  version: "4.1.0",
   title: "Missing declared login rate-limit policy",
   description:
     "Checks that authentication-like routes (login, token, password reset, OTP verification) have a declared, effective rate-limit policy in the supplied evidence. A pass does not mean the application is secure or resistant to credential stuffing or brute force.",

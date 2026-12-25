@@ -47,12 +47,25 @@ export const configSchema = z.strictObject({
     .default({}),
 });
 
-export type CliConfig = z.infer<typeof configSchema>;
+/** One rule's settings in the config file. */
+export interface RuleConfig {
+  /** Run this rule. Default: true. */
+  enabled?: boolean | undefined;
+  /** Path, relative to the project root, of a JSON file with this rule's input. */
+  evidence?: string | undefined;
+}
+
+/** The config file after defaults are applied. Plain types, so Zod is not part of the public API. */
+export interface CliConfig {
+  $schema?: string | undefined;
+  version: 1;
+  rules: Partial<Record<RuleId, RuleConfig | undefined>>;
+}
 
 export interface LoadedConfig {
   config: CliConfig;
-  /** Absolute path of the file read, or undefined when no config file exists. */
-  path?: string;
+  /** Absolute path of the file read. */
+  path: string;
 }
 
 export function defaultConfig(): CliConfig {
@@ -92,11 +105,15 @@ export function formatIssues(prefix: string, error: z.ZodError): string {
     .join("\n");
 }
 
+/** Reads the config from `--config`, or from the project root. A missing file is a usage error. */
 export async function loadConfig(root: string, flag: string | undefined): Promise<LoadedConfig> {
   const label = flag === undefined ? "config" : "--config";
   const abs = await resolveInside(root, flag ?? CONFIG_FILE, label);
+  // Without a config nothing would be checked, so exiting 0 would make CI look green.
   if (flag === undefined && !(await exists(abs)))
-    return { config: configSchema.parse({ version: 1 }) };
+    throw new UsageError(
+      `no ${CONFIG_FILE} found, so nothing was checked. Run: npx bug-free-eureka init`,
+    );
   const raw = parseJson(await readSmallFile(root, abs, label), label);
   const parsed = configSchema.safeParse(raw);
   if (!parsed.success) throw new UsageError(formatIssues("config", parsed.error));

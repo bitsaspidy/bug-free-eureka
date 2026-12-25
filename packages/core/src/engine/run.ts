@@ -1,7 +1,7 @@
 import type { Evidence, Rule, RuleResult, SecurityFinding } from "../types/index.js";
 import { InputInvalidError } from "./errors.js";
 import { maskLocation, maskSecrets } from "./mask.js";
-import { createRegistry, RuleRegistry } from "./registry.js";
+import { createRegistry, type RuleRegistry } from "./registry.js";
 import { issuePaths, ruleResultSchema, runOptionsSchema } from "./schemas.js";
 import { compare } from "./sort.js";
 
@@ -100,12 +100,14 @@ function sortFindings(findings: SecurityFinding[]): SecurityFinding[] {
 }
 
 export function runRules<TInput>(
-  rules: readonly Rule<TInput>[] | RuleRegistry<TInput>,
+  rules: readonly Rule<TInput>[] | Pick<RuleRegistry<TInput>, "list">,
   input: TInput,
   options: RunOptions,
 ): SecurityFinding[] {
   const opts = runOptionsSchema.safeParse(options);
   if (!opts.success) throw new InputInvalidError(`options: ${issuePaths(opts.error)}`);
-  const registry = rules instanceof RuleRegistry ? rules : createRegistry(rules);
+  // No instanceof: a registry from the other build (ESM or CJS) of core is a different class.
+  // Its rules are registered again, so they are validated either way.
+  const registry = createRegistry("list" in rules ? rules.list() : rules);
   return sortFindings(registry.list().map((rule) => evaluateRule(rule, input, opts.data.now)));
 }

@@ -6,9 +6,9 @@ import {
   createRegistry,
   evaluateSessionCookies,
   runRules,
-  sessionCookiesInputSchema,
   type SessionCookiesInput,
 } from "../../src/index.js";
+import { sessionCookiesInputSchema } from "../../src/rules/bfe-008-input.js";
 
 const NOW = "2026-01-02T03:04:05.000Z";
 const FIXTURE_DIR = new URL("../../../../tests/fixtures/rules/bfe-008/", import.meta.url);
@@ -308,7 +308,7 @@ describe("BFE-008 registry integration", () => {
   it("is registered, sorted and runs through the engine", () => {
     expect(builtinRules.map((r) => r.id)).toEqual([...builtinRules.map((r) => r.id)].sort());
     expect(builtinRules).toContain(bfe008);
-    expect(bfe008).toMatchObject({ id: "BFE-008", version: "3.0.0", defaultSeverity: "high" });
+    expect(bfe008).toMatchObject({ id: "BFE-008", version: "3.1.0", defaultSeverity: "high" });
     const findings = runRules(createRegistry([bfe008]), build({}), { now: NOW });
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ ruleId: "BFE-008", severity: "high", status: "pass" });

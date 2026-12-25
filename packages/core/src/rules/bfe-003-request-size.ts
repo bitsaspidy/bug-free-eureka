@@ -7,8 +7,8 @@ import {
   requestSizeOptionsSchema,
   type BodyDeclaration,
   type LimitValue,
-  type RequestSizeInput,
-  type RequestSizeOptions,
+  type ParsedRequestSizeInput,
+  type ParsedRequestSizeOptions,
 } from "./bfe-003-input.js";
 
 // Evidence contains only fixed enums (kind, source, scope), normalized integers,
@@ -66,7 +66,7 @@ function safeLocation(location: string): string {
 
 // ---------------------------------------------------------------- per-declaration (3.1)
 
-function judgeParser(d: BodyDeclaration, lim: LimitValue, opts: RequestSizeOptions): Base {
+function judgeParser(d: BodyDeclaration, lim: LimitValue, opts: ParsedRequestSizeOptions): Base {
   const warnAt = d.scope === "route" ? opts.routeWarnBytes : opts.warnBytes;
   let out: Base;
   if (lim.state === "non-literal") {
@@ -103,7 +103,7 @@ function countIssue(lim: LimitValue, warnAt: number): "loose" | "non-literal" | 
   return "loose"; // default and unbounded are both unlimited for multer counts
 }
 
-function judgeMulter(d: BodyDeclaration, opts: RequestSizeOptions): Base {
+function judgeMulter(d: BodyDeclaration, opts: ParsedRequestSizeOptions): Base {
   const m = d.multer;
   if (m === undefined) return notAssessedBase("multer details missing");
   if (m.limitsObject === "non-literal") {
@@ -142,7 +142,7 @@ function judgeMulter(d: BodyDeclaration, opts: RequestSizeOptions): Base {
   return base("pass", `fileSize ${fileSize.bytes} bytes with bounded counts (${storage})`);
 }
 
-function judgeDeclaration(d: BodyDeclaration, opts: RequestSizeOptions): Base {
+function judgeDeclaration(d: BodyDeclaration, opts: ParsedRequestSizeOptions): Base {
   if (d.scope === "conditional" || d.scope === "unresolved") {
     return notAssessedBase(
       "declared inside a condition or an unresolved module; production behavior unknown",
@@ -179,7 +179,7 @@ function declaredView(lim: LimitValue, failBytes: number): ProxyView {
 }
 
 function nginxView(
-  nginx: NonNullable<RequestSizeInput["proxy"]["nginx"]>,
+  nginx: NonNullable<ParsedRequestSizeInput["proxy"]["nginx"]>,
   fail: number,
 ): ProxyView {
   const entries = nginx.clientMaxBodySize;
@@ -204,7 +204,7 @@ function nginxView(
   return { kind: "bounded", cap: wideCap, declared: false };
 }
 
-function proxyView(input: RequestSizeInput, failBytes: number): ProxyView {
+function proxyView(input: ParsedRequestSizeInput, failBytes: number): ProxyView {
   const { proxy } = input;
   if (proxy.present === "no") return { kind: "none" };
   if (proxy.present === "unknown") return { kind: "unseen", why: "not-declared" };
@@ -428,7 +428,7 @@ export function evaluateRequestSize(raw: unknown): RuleResult {
 
 export const bfe003: Rule<unknown> = {
   id: "BFE-003",
-  version: "2.0.0",
+  version: "2.1.0",
   title: "Missing request-size limit",
   description:
     "Checks that request-body readers (body parsers, multer, raw stream readers) have bounded size limits in the supplied evidence. A pass does not mean the application is secure or resistant to denial of service.",

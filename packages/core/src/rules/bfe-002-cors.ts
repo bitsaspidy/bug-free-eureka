@@ -602,7 +602,7 @@ export function evaluateCors(raw: unknown): RuleResult {
 
 export const bfe002: Rule<unknown> = {
   id: "BFE-002",
-  version: "2.0.0",
+  version: "2.1.0",
   title: "Unsafe CORS on sensitive endpoints",
   description:
     "Checks declared CORS configuration for credentialed wildcard or reflected origins, the null origin, unanchored origin patterns and broad origins on endpoints declared sensitive. A pass means the declarations matched safe forms in the supplied evidence, not that the application is secure.",

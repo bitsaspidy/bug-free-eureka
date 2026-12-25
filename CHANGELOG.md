@@ -13,6 +13,6 @@ Release notes are also on the [GitHub releases page](https://github.com/bitsaspi
 - **0.1.0-beta.0**: first public beta. Core rule engine, redaction utilities and rules BFE-001, BFE-003, BFE-005 and BFE-006; the CLI (`init`, `audit`, text, JSON and SARIF output, exit codes); the Express rate limiter and redacting audit logger.
 - **0.1.0-beta.1**: package README fixes only (the npm pages still said "placeholder").
 
-## On `main`, not yet released
+- **0.1.0-beta.2 to 0.1.0-beta.4**: rules BFE-002 (unsafe CORS), BFE-004 (login rate-limit policy), BFE-007 (stack traces) and BFE-008 (session cookies), then fixes to BFE-008 and to how scan limits are handled.
 
-The package changelogs already list a `0.1.0-beta.2` entry that adds rules BFE-002 (unsafe CORS), BFE-004 (login rate-limit policy), BFE-007 (stack traces) and BFE-008 (session cookies). At the time of writing there is no git tag for it, and no release date is promised. Check the package changelogs and the releases page for what has actually been published.
+Later changes are in the package changelogs. Check the releases page for what has been published.

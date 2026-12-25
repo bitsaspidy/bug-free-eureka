@@ -302,7 +302,7 @@ describe("BFE-007 rule definition", () => {
   it("is registered in sorted order with the spec metadata", () => {
     expect(builtinRules.map((r) => r.id)).toEqual([...builtinRules.map((r) => r.id)].sort());
     expect(builtinRules).toContain(bfe007);
-    expect(bfe007).toMatchObject({ id: "BFE-007", version: "2.0.0", defaultSeverity: "medium" });
+    expect(bfe007).toMatchObject({ id: "BFE-007", version: "2.1.0", defaultSeverity: "medium" });
     expect(bfe007.references.length).toBeGreaterThan(0);
   });
 

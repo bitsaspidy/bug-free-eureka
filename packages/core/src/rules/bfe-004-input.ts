@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 const MAX_ROUTES = 200;
 const MAX_LIMITERS = 200;
@@ -78,6 +79,7 @@ export const rateLimitOptionsSchema = z
 /** Zod schema for the BFE-004 input contract (docs/rules/BFE-004.md section 2.1). */
 export const loginRateLimitInputSchema = z
   .strictObject({
+    schemaVersion: evidenceSchemaVersion,
     app: z.strictObject({
       expressAppFound: z.boolean(),
       expressMajor: z.union([z.literal(4), z.literal(5), z.literal("unknown")]),
@@ -128,8 +130,8 @@ export const loginRateLimitInputSchema = z
     }
   });
 
-export type LoginRateLimitInput = z.infer<typeof loginRateLimitInputSchema>;
-export type LoginRateLimitOptions = z.infer<typeof rateLimitOptionsSchema>;
-export type AuthRoute = z.infer<typeof authRouteSchema>;
-export type LimiterDeclaration = z.infer<typeof limiterSchema>;
-export type CountValue = z.infer<typeof countValueSchema>;
+// After parsing, the defaults are filled in. The public types (types/rule-inputs.ts) describe
+// what a user writes, where every option is optional.
+export type ParsedLoginRateLimitInput = z.infer<typeof loginRateLimitInputSchema>;
+export type ParsedLoginRateLimitOptions = z.infer<typeof rateLimitOptionsSchema>;
+export type { AuthRoute, CountValue, LimiterDeclaration } from "../types/rule-inputs.js";

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-005.md section 2.1). */
 const MAX_LOGGERS = 100;
@@ -49,6 +50,7 @@ export const loggerSchema = z.strictObject({
 
 /** Zod schema for the BFE-005 input contract (docs/rules/BFE-005.md section 2.1). */
 export const sensitiveLoggingInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({ expressAppFound: z.boolean() }),
   loggers: z.array(loggerSchema).max(MAX_LOGGERS),
   coverage: z
@@ -59,6 +61,8 @@ export const sensitiveLoggingInputSchema = z.strictObject({
     .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
-export type SensitiveLoggingInput = z.infer<typeof sensitiveLoggingInputSchema>;
-export type LoggerDeclaration = z.infer<typeof loggerSchema>;
-export type RedactionConfig = z.infer<typeof redactionSchema>;
+export type {
+  LoggerDeclaration,
+  RedactionConfig,
+  SensitiveLoggingInput,
+} from "../types/rule-inputs.js";

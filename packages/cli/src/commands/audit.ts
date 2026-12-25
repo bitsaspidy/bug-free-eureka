@@ -6,7 +6,7 @@ import {
   type SecurityReport,
   type Severity,
 } from "@bug-free-eureka/core";
-import { CONFIG_FILE, describePath, loadConfig, type RuleId } from "../config.js";
+import { describePath, loadConfig, type RuleId } from "../config.js";
 import { EXIT, type ExitCode } from "../errors.js";
 import { parseJson, readSmallFile, resolveInside, writeAtomic } from "../fs-safe.js";
 import type { CliIo } from "../io.js";
@@ -47,13 +47,8 @@ export function shouldFail(
 export async function audit(root: string, opts: AuditOptions, io: CliIo): Promise<ExitCode> {
   const now = (io.now ?? (() => new Date()))();
   const { config, path: configPath } = await loadConfig(root, opts.config);
-  if (configPath === undefined) {
-    io.stderr.write(
-      `No ${CONFIG_FILE} found: every rule will be reported as not assessed. Run: npx bug-free-eureka init\n`,
-    );
-  }
-  const configUri = configPath === undefined ? CONFIG_FILE : describePath(root, configPath);
-  const scope = new Set<string>(configPath === undefined ? [] : [configUri]);
+  const configUri = describePath(root, configPath);
+  const scope = new Set<string>([configUri]);
   const evidenceUri = new Map<string, string>();
   const findings: SecurityFinding[] = [];
 

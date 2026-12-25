@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COVERAGE_CONTRADICTION, coverageIsConsistent } from "./shared/coverage.js";
+import { evidenceSchemaVersion } from "./shared/schema-version.js";
 
 /** Input caps: oversized input is rejected, never truncated (docs/rules/BFE-008.md section 2.1). */
 const MAX_DECLARATIONS = 50;
@@ -77,6 +78,7 @@ export const sessionCookieDeclarationSchema = z
 
 /** Zod schema for the BFE-008 input contract (docs/rules/BFE-008.md section 2.1). */
 export const sessionCookiesInputSchema = z.strictObject({
+  schemaVersion: evidenceSchemaVersion,
   app: z.strictObject({ expressAppFound: z.boolean() }),
   deployment: z.strictObject({
     https: tri,
@@ -92,5 +94,4 @@ export const sessionCookiesInputSchema = z.strictObject({
     .refine(coverageIsConsistent, COVERAGE_CONTRADICTION),
 });
 
-export type SessionCookiesInput = z.infer<typeof sessionCookiesInputSchema>;
-export type SessionCookieDeclaration = z.infer<typeof sessionCookieDeclarationSchema>;
+export type { SessionCookieDeclaration, SessionCookiesInput } from "../types/rule-inputs.js";

@@ -27,6 +27,8 @@ The CLI reads one JSON config file, `bug-free-eureka.config.json` by default (`-
 
 An evidence file is the rule's input as JSON: a description of your app and deployment that you (or, later, a collector) write. Its exact shape is in section 2.1 of each rule page, and the CLI rejects input that does not match it. When an evidence file is invalid, that rule is reported as not assessed with `input invalid` and the paths of the bad fields, never their values. A file that is not valid JSON is an error (exit `2`).
 
+Every evidence file may start with `"schemaVersion": 1`, the version of the evidence format. Omitted means `1`. With any other value the rule is not assessed, because this version of the tool cannot know what a newer format means.
+
 | Rule | Input type | Describe |
 |---|---|---|
 | [BFE-001](/rules/BFE-001) | `SecurityHeadersInput` | App kind, HTTPS, proxy, helmet mounts and observed headers |

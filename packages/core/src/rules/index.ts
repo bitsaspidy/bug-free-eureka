@@ -10,48 +10,13 @@ import { bfe008 } from "./bfe-008-session-cookies.js";
 
 export { bfe001, evaluateSecurityHeaders } from "./bfe-001-security-headers.js";
 export { bfe002, evaluateCors } from "./bfe-002-cors.js";
-export {
-  corsInputSchema,
-  type CorsConfig,
-  type CorsInput,
-  type CorsOrigin,
-} from "./bfe-002-input.js";
 export { bfe003, evaluateRequestSize } from "./bfe-003-request-size.js";
-export { requestSizeInputSchema, type RequestSizeInput } from "./bfe-003-input.js";
 export { bfe004, evaluateLoginRateLimit } from "./bfe-004-login-rate-limit.js";
-export {
-  loginRateLimitInputSchema,
-  type AuthRoute,
-  type LimiterDeclaration,
-  type LoginRateLimitInput,
-} from "./bfe-004-input.js";
 export { bfe005, evaluateSensitiveLogging } from "./bfe-005-sensitive-logging.js";
-export {
-  sensitiveLoggingInputSchema,
-  type LoggerDeclaration,
-  type RedactionConfig,
-  type SensitiveLoggingInput,
-} from "./bfe-005-input.js";
 export { bfe006, evaluateTrustedProxy } from "./bfe-006-trusted-proxy.js";
-export { trustedProxyInputSchema, type TrustedProxyInput } from "./bfe-006-input.js";
 export { bfe007, evaluateStackTraces } from "./bfe-007-stack-traces.js";
-export {
-  stackTracesInputSchema,
-  type ErrorHandlerDeclaration,
-  type StackTracesInput,
-} from "./bfe-007-input.js";
 export { bfe008, evaluateSessionCookies } from "./bfe-008-session-cookies.js";
-export {
-  sessionCookiesInputSchema,
-  type SessionCookieDeclaration,
-  type SessionCookiesInput,
-} from "./bfe-008-input.js";
-export {
-  securityHeadersInputSchema,
-  type HeaderObservation,
-  type HelmetMount,
-  type SecurityHeadersInput,
-} from "./bfe-001-input.js";
+export { validateRuleInput, type RuleInputValidation } from "./validate.js";
 
 /** Built-in rules, sorted by id. Each rule validates its own input. */
 export const builtinRules: readonly Rule<unknown>[] = [

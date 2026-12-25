@@ -8,12 +8,6 @@ import type { Express } from "express";
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
 
-// The built package is loaded at runtime (like dist-import.test.ts): typecheck runs before the build.
-const expressPkg = "@bug-free-eureka/express";
-const { REDIS_HIT_SCRIPT, REDIS_RESET_SCRIPT } = (await import(/* @vite-ignore */ expressPkg)) as {
-  REDIS_HIT_SCRIPT: string;
-  REDIS_RESET_SCRIPT: string;
-};
 /** Opaque to this test: a store created by the example and handed back to it. */
 type Store = object;
 
@@ -97,18 +91,21 @@ type CreateApp = (o?: {
 const load = async <T>(rel: string): Promise<T> =>
   (await import(pathToFileURL(join(root, rel)).href)) as T;
 
-/** Minimal ioredis stand-in: ioredis's eval(script, numKeys, ...keys, ...args) signature. */
+/**
+ * Minimal ioredis stand-in: ioredis's eval(script, numKeys, ...keys, ...args) signature.
+ * The adapter's two Lua scripts are internal, so they are told apart by the command they run.
+ */
 function fakeIoredis() {
   const data = new Map<string, number>();
   return {
     eval: async (script: string, numKeys: number, ...rest: string[]) => {
       const keys = rest.slice(0, numKeys);
-      if (script === REDIS_HIT_SCRIPT) {
+      if (script.includes("INCR")) {
         const c = (data.get(keys[0] ?? "") ?? 0) + 1;
         data.set(keys[0] ?? "", c);
         return [c, data.get(keys[1] ?? "") ?? 0];
       }
-      if (script === REDIS_RESET_SCRIPT) return keys.filter((k) => data.delete(k)).length;
+      if (script.includes("DEL")) return keys.filter((k) => data.delete(k)).length;
       throw new Error("NOSCRIPT");
     },
   };

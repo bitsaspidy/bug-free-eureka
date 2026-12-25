@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  bfe005,
-  buildReport,
-  createRegistry,
-  maskLocation,
-  maskSecrets,
-  runRules,
-} from "../src/index.js";
+import { bfe005, buildReport, createRegistry, maskSecrets, runRules } from "../src/index.js";
+import { maskLocation } from "../src/engine/mask.js";
 
 const NOW = "2026-01-02T03:04:05.000Z";
 const LEAK = /BFE_CANARY_[A-Z]+_[0-9a-f]{6}/;
