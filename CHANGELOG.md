@@ -14,5 +14,6 @@ Release notes are also on the [GitHub releases page](https://github.com/bitsaspi
 - **0.1.0-beta.1**: package README fixes only (the npm pages still said "placeholder").
 
 - **0.1.0-beta.2 to 0.1.0-beta.4**: rules BFE-002 (unsafe CORS), BFE-004 (login rate-limit policy), BFE-007 (stack traces) and BFE-008 (session cookies), then fixes to BFE-008 and to how scan limits are handled.
+- **0.1.0-beta.5**: stricter default limits in BFE-004.
 
 Later changes are in the package changelogs. Check the releases page for what has been published.
