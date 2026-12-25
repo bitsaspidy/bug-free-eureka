@@ -3,7 +3,7 @@
 This walks you through one audit that fails, one fix, and the audit passing. It takes about five minutes.
 
 ::: tip Beta on npm
-The beta (currently `0.1.0-beta.5`) is on npm: `npm install --save-dev @bug-free-eureka/cli@beta`, then `npx bug-free-eureka`. This walkthrough builds from the repository because it uses the repository's example project. See the [beta testing guide](/beta).
+The beta (currently `0.1.0-beta.6`) is on npm: `npm install --save-dev @bug-free-eureka/cli@beta`, then `npx bug-free-eureka`. This walkthrough builds from the repository because it uses the repository's example project. See the [beta testing guide](/beta).
 :::
 
 ## 1. Build the CLI
@@ -86,7 +86,7 @@ node <repo>/packages/cli/dist/bin.js init
 node <repo>/packages/cli/dist/bin.js audit
 ```
 
-`init` writes `bug-free-eureka.config.json` with every built-in rule enabled. It then suggests `npx bug-free-eureka audit`; until the CLI is on npm, run the `node <repo>/...` command above instead. Before the first audit, write an evidence file for at least one rule; with none, `audit` exits `2`, because it has nothing to check. Rules without evidence are reported as not assessed. Each rule page describes its input in section 2.1:
+`init` writes `bug-free-eureka.config.json` with every built-in rule enabled. It then suggests `npx bug-free-eureka audit`, which works when the CLI is installed from npm. With a build from the repository, run the `node <repo>/...` command above instead. Before the first audit, write an evidence file for at least one rule; with none, `audit` exits `2`, because it has nothing to check. Rules without evidence are reported as not assessed. Each rule page describes its input in section 2.1:
 
 - [BFE-001 Security headers](/rules/BFE-001)
 - [BFE-003 Request-size limit](/rules/BFE-003)
