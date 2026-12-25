@@ -29,7 +29,7 @@ bug-free-eureka --help                  # also: init --help, audit --help, --ver
 
 ## SARIF in GitHub Actions
 
-Until the CLI is on npm, a workflow checks out and builds this repository next to your code. The audit runs with `--fail-on none` so the SARIF is always uploaded; a second step applies the threshold.
+Until the CLI is on npm, a workflow checks out and builds this repository next to your code. Commit your `bug-free-eureka.config.json` first: without it the audit exits `2` and there is no SARIF to upload. The audit runs with `--fail-on none`, so failed findings do not stop the upload; a second step applies the threshold.
 
 ```yaml
 name: API security audit

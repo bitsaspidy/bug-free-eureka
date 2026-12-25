@@ -29,7 +29,8 @@ const SCHEMAS: ReadonlyMap<string, z.ZodType> = new Map<keyof RuleInputs, z.ZodT
 /**
  * Checks evidence for one built-in rule before running it, for example in a tool that writes
  * evidence files. Rules validate their own input too, so calling this first is optional.
- * On success `input` has the documented default options filled in.
+ * On success, options missing from a supplied `options` object have their defaults filled in. When
+ * `options` is omitted it stays omitted, and the rule applies the defaults itself.
  *
  * @throws InputInvalidError when `ruleId` is not a built-in rule.
  */
