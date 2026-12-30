@@ -22,7 +22,7 @@ Lead coordinates; qa-engineer and security-reviewer supply evidence; owner decid
 Also: changesets present and CHANGELOG readable; version numbers consistent across packages; Git tag matches.
 
 ## Stable (1.0.0) only
-* Exit prerelease mode: `npx changeset pre exit` in its own PR (`.changeset/pre.json` currently has `tag: beta`), then the Changesets release PR versions to `1.0.0`.
+* Exit prerelease mode: `npx changeset pre exit` in its own PR (`.changeset/pre.json` currently has `tag: beta`), **together with a changeset that marks all three packages `major`**. All beta changesets are minor or patch, so without it the release PR versions to `0.1.0`, not `1.0.0`. Before the owner merges the release PR, check that all three `package.json` files say `1.0.0`.
 * After publish: `latest` → `1.0.0`; keep `beta` pointing at the last beta or move it forward (owner decides; `npm dist-tag` is an owner action).
 * README: drop "public beta" status, install lines without `@beta`, npm badge without `/beta`; `docs/beta.md` and `docs/release-policy.md` updated.
 * Every BLUEPRINT §8 rule targeted at or before v0.4 is implemented, or the owner has explicitly deferred it in writing.
